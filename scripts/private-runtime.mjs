@@ -33,4 +33,3 @@ export async function researchClasses() {
   const require = createRequire(import.meta.url);
   return { ...require(path.join(output, "storage.js")), ...require(path.join(output, "server-store.js")), ...require(path.join(output, "research-worker.js")) };
 }
-

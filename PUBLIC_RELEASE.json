@@ -1,6 +1,6 @@
 {
   "format": "familymind-public-source-v1",
-  "preparedAt": "2026-12-25T08:33:29.151Z",
+  "preparedAt": "2026-12-25T08:34:24.392Z",
   "files": [
     {
       "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
@@ -289,8 +289,8 @@
     },
     {
       "path": "scripts/private-runtime.mjs",
-      "sha256": "10c73667d3f9f48df2a9a6769110552d1730eaa7871f83027ca730a0e6677d26",
-      "bytes": 2834
+      "sha256": "78799a58cddb331d5ac1f9a0deeb1a3b7e62afbcefaa773015c3ea96b0506a4c",
+      "bytes": 2833
     },
     {
       "path": "scripts/pull-private-root.mjs",
