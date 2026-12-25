@@ -1,0 +1,4 @@
+interface:
+  display_name: "Family Mind"
+  short_description: "Первый семейный вопрос и проверяемые источники"
+  default_prompt: "Используй $family-mind: пройди синтетический первый сеанс без сети и предложи один следующий шаг."

@@ -1,6 +1,6 @@
 {
   "format": "familymind-public-source-v1",
-  "preparedAt": "2026-11-08T00:00:33.299Z",
+  "preparedAt": "2026-12-25",
   "files": [
     {
       "path": ".gitignore",
@@ -13,6 +13,16 @@
       "bytes": 1739
     },
     {
+      "path": "Open Family Mind.command",
+      "sha256": "2f570d58897d3d1eb9d54fa556d1e7c29ceb6f380cf9b5f3f129d71570985cc7",
+      "bytes": 796
+    },
+    {
+      "path": "README.md",
+      "sha256": "dc1813149ccbc4f0a8903abfcebc68da148617c319b1b947bf22c85c1d33d74c",
+      "bytes": 5344
+    },
+    {
       "path": "docs/DEPENDENCIES.md",
       "sha256": "8d60d06999fd57a73dc961724f99c04f32f2b828580c96ac2fab803159cada02",
       "bytes": 8428
@@ -23,9 +33,19 @@
       "bytes": 14734
     },
     {
+      "path": "docs/FAMILY_MIND_SKILL.md",
+      "sha256": "1c82b2556e4d0de0b32da5571523119bd16750a1e3ceafe9fe57cdd536f3327d",
+      "bytes": 6351
+    },
+    {
+      "path": "docs/FAMILY_MIND_SKILL_VALIDATION.md",
+      "sha256": "b1c9b6a7d77e7ee19cac0dbc26e0059b4b8d39ef5efd647a250c1ddccea3eabe",
+      "bytes": 5437
+    },
+    {
       "path": "docs/IMPLEMENTATION_STATUS.md",
-      "sha256": "8274ed0526bec533df7624b77b062dc1a153ad46f9bec19ce167b8a90e487c8c",
-      "bytes": 2901
+      "sha256": "a576f2644212502b64b957abd1ff7c9230985bd6b6f32279511577190199f833",
+      "bytes": 4089
     },
     {
       "path": "docs/M1_PILOT_CHECKLIST.md",
@@ -108,11 +128,6 @@
       "bytes": 1345
     },
     {
-      "path": "Open Family Mind.command",
-      "sha256": "2f570d58897d3d1eb9d54fa556d1e7c29ceb6f380cf9b5f3f129d71570985cc7",
-      "bytes": 796
-    },
-    {
       "path": "package-lock.json",
       "sha256": "28b57362d12e45ffafb25f93bc2080e79822c1eba7767b8907e1aac2b7bb64e7",
       "bytes": 262693
@@ -136,11 +151,6 @@
       "path": "public/demo/finding.txt",
       "sha256": "28181a4bb69fc16e48c3573ce20ca3dfdd5c2cdc1c0aca4f9114eb50ce5c6976",
       "bytes": 420
-    },
-    {
-      "path": "README.md",
-      "sha256": "4fbea65e9511f20f78a8e5e06abd69effce85da7cdb5f82e5df8b4338b45314c",
-      "bytes": 4856
     },
     {
       "path": "scripts/audit-private-case.mjs",
@@ -176,6 +186,51 @@
       "path": "scripts/research-report-text.mjs",
       "sha256": "3fa44c3415f1eebdfa056dba4f7746f466e3de7bb5251746ff8cf24f00472a62",
       "bytes": 3443
+    },
+    {
+      "path": "skill-tests/test_skill_package.py",
+      "sha256": "9d77f20d7f8f8b073c94b713a8e7908905f76fb46307168889629a26738ce37c",
+      "bytes": 5845
+    },
+    {
+      "path": "skills/family-mind/SKILL.md",
+      "sha256": "3b2e5da8f0c60028b2f40bc927a685526275b7b711d2e53230480f1cbc5e155e",
+      "bytes": 11096
+    },
+    {
+      "path": "skills/family-mind/agents/openai.yaml",
+      "sha256": "e106b48d0593726c8499fac7d7b6449fd56fea9be86b6d6f4d5ed80550b95a69",
+      "bytes": 341
+    },
+    {
+      "path": "skills/family-mind/examples/case.json",
+      "sha256": "4bcdbff67a33f5e42ed6545314436d4d38abf037cafc6c97ca1357444dd0e61c",
+      "bytes": 1992
+    },
+    {
+      "path": "skills/family-mind/examples/sources/memory.txt",
+      "sha256": "673838e10c8c733804e29877af17c511a252ed7870e5e1a4810f9e4d3f0ae6bf",
+      "bytes": 410
+    },
+    {
+      "path": "skills/family-mind/examples/sources/register.txt",
+      "sha256": "ebc639c907c9fa46b05fda271e63a994637e957b8406b886a137281072b79216",
+      "bytes": 388
+    },
+    {
+      "path": "skills/family-mind/references/first-session.md",
+      "sha256": "8dfc0a86714d29801da2eefdc0044248c1798f2101146d20597fcac406cd464f",
+      "bytes": 4070
+    },
+    {
+      "path": "skills/family-mind/scripts/install.py",
+      "sha256": "b3ae162e15997ba3f446c7f56eaf2a21f2e762fe461975b5a96b1822d8526a9b",
+      "bytes": 2668
+    },
+    {
+      "path": "skills/family-mind/scripts/prepare_example.py",
+      "sha256": "213bd4c925541a0c21fabc0813783d094cd752984a8aeb99760949a2c06e38d9",
+      "bytes": 1560
     },
     {
       "path": "src/app/api/private/analyze/route.ts",
@@ -368,14 +423,14 @@
       "bytes": 21456
     },
     {
+      "path": "src/components/WorkspaceApp.tsx",
+      "sha256": "36086f27dcb59ee2f7e28e70e182c48a19cdef13cc56e429a6980612051ed382",
+      "bytes": 24112
+    },
+    {
       "path": "src/components/space/AddMenu.tsx",
       "sha256": "283b1e836a551024642b79b189847d5f65553d3f9cdfa86a3da49000efd142cd",
       "bytes": 2133
-    },
-    {
-      "path": "src/components/space/space-client.ts",
-      "sha256": "30689261361eb2cb5f41f369adb27c609cea1f21d99c21910bd9ea34586aad36",
-      "bytes": 4217
     },
     {
       "path": "src/components/space/SpaceAssistant.tsx",
@@ -398,9 +453,9 @@
       "bytes": 29172
     },
     {
-      "path": "src/components/WorkspaceApp.tsx",
-      "sha256": "36086f27dcb59ee2f7e28e70e182c48a19cdef13cc56e429a6980612051ed382",
-      "bytes": 24112
+      "path": "src/components/space/space-client.ts",
+      "sha256": "30689261361eb2cb5f41f369adb27c609cea1f21d99c21910bd9ea34586aad36",
+      "bytes": 4217
     },
     {
       "path": "src/data/files.ts",
@@ -703,6 +758,21 @@
       "bytes": 680
     },
     {
+      "path": "vendor/ex-ussr-kinship-research/LICENSE",
+      "sha256": "e741683284c4161a8a319d4bdf20d315994ccf6a53fe77f9121081506e0e1e4c",
+      "bytes": 1071
+    },
+    {
+      "path": "vendor/ex-ussr-kinship-research/PROVENANCE.json",
+      "sha256": "9d81d8bbee95cb451c213b7ecc5277ab935475a9bb7391cf657407c21fcae1e1",
+      "bytes": 1627
+    },
+    {
+      "path": "vendor/ex-ussr-kinship-research/SKILL.md",
+      "sha256": "0f02c9d6065c7bd8e0dd395d9ee2911fa41c95a5e464a4781cc31839a015be04",
+      "bytes": 56298
+    },
+    {
       "path": "vendor/ex-ussr-kinship-research/assets/artifact-register.csv",
       "sha256": "4a0a16264dae7be15b7d4806b503d2a43b04d09001d9cb16685b486cc565de0c",
       "bytes": 323
@@ -723,16 +793,6 @@
       "bytes": 194
     },
     {
-      "path": "vendor/ex-ussr-kinship-research/LICENSE",
-      "sha256": "e741683284c4161a8a319d4bdf20d315994ccf6a53fe77f9121081506e0e1e4c",
-      "bytes": 1071
-    },
-    {
-      "path": "vendor/ex-ussr-kinship-research/PROVENANCE.json",
-      "sha256": "9d81d8bbee95cb451c213b7ecc5277ab935475a9bb7391cf657407c21fcae1e1",
-      "bytes": 1627
-    },
-    {
       "path": "vendor/ex-ussr-kinship-research/references/evidence-protocol.md",
       "sha256": "04836c1c62975db2a65d943c8cbc661620b38611d2844ec268659bacd3666737",
       "bytes": 38801
@@ -751,11 +811,6 @@
       "path": "vendor/ex-ussr-kinship-research/scripts/research_common.py",
       "sha256": "8c6d25a5f795316ca9baf80aa624c6b5eb980813416c98d3bb019eab459af7eb",
       "bytes": 7374
-    },
-    {
-      "path": "vendor/ex-ussr-kinship-research/SKILL.md",
-      "sha256": "0f02c9d6065c7bd8e0dd395d9ee2911fa41c95a5e464a4781cc31839a015be04",
-      "bytes": 56298
     },
     {
       "path": "vitest.config.ts",

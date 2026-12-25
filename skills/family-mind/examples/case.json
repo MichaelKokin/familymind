@@ -1,0 +1,29 @@
+{
+  "format": "familymind-skill-example-v1",
+  "synthetic": true,
+  "centerPersonId": "self",
+  "people": [
+    {"id": "self", "name": "Я — участник примера", "livingStatus": "unknown"},
+    {"id": "relative", "name": "Алексей Примеров", "livingStatus": "deceased"},
+    {"id": "candidate", "name": "Алексей Примеров", "livingStatus": "unknown"}
+  ],
+  "relationships": [
+    {"id": "relationship-1", "from": "relative", "to": "self", "type": "grandparent", "branch": "unknown", "basis": "Пользователь синтетического примера назвал его дедушкой"}
+  ],
+  "sources": [
+    {"id": "memory", "path": "sources/memory.txt", "kind": "synthetic-memory", "independenceGroup": "memory-origin"},
+    {"id": "register", "path": "sources/register.txt", "kind": "synthetic-record", "independenceGroup": "register-origin"}
+  ],
+  "claims": [
+    {"id": "birth-memory", "subjectId": "relative", "text": "Родился около 1910 года в Сосновке, со слов рассказчика", "evidenceStatus": "single-source"},
+    {"id": "birth-record", "subjectId": "candidate", "text": "В учебной записи указан 1912 год и Берёзовка", "evidenceStatus": "single-source"},
+    {"id": "identity", "subjectId": "candidate", "objectId": "relative", "text": "Две записи относятся к одному человеку", "evidenceStatus": "hypothesis"}
+  ],
+  "evidenceLinks": [
+    {"claimId": "birth-memory", "sourceId": "memory", "locator": "строка 2", "role": "support"},
+    {"claimId": "birth-record", "sourceId": "register", "locator": "строка 2", "role": "support"},
+    {"claimId": "identity", "sourceId": "register", "locator": "строка 2", "role": "lead"}
+  ],
+  "reviewDecisions": [],
+  "research": {"question": "Относятся ли записи к одному человеку?", "status": "not_started", "queries": []}
+}
