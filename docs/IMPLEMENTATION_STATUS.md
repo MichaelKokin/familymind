@@ -6,9 +6,22 @@ Working code in this trial: new private space from a start link, user-configured
 
 Known limits: URL observation is not proof of page contents; blocked/empty outcomes and durable continuation need work; document bytes are not sent to the researcher; no general agent adapter/GEDCOM/full cross-case transfer. See [functional gaps](FUNCTIONAL_GAPS.md), [first run](FIRST_RUN.md), [skill validation](FAMILY_MIND_SKILL_VALIDATION.md).
 
-GitHub: Issues enabled, overall license absent and unchanged; EN/RU entry, CONTRIBUTING, feedback and bug forms added in the same trial PR. Both forms validate against the issue-form schema and require a minimum use case, expected outcome and privacy acknowledgement. GitHub's live chooser cannot exercise draft-branch forms before default-branch merge; no dummy issue or automatic merge was created. See [GitHub's template availability rule](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository).
+GitHub: Issues enabled, overall license absent and unchanged; EN/RU entry, CONTRIBUTING, feedback and bug forms added in the same trial PR. Both forms validate against the issue-form schema. GitHub's rendered preview was inspected for both: minimum use case, expected outcome and privacy acknowledgement are required. The live chooser cannot exercise draft-branch forms before default-branch merge; no dummy issue or automatic merge was created. See [GitHub's template availability rule](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository).
 
-Source-checkout validation: `npm test -- --maxWorkers=1` **167/167**; lint, typecheck and build passed; skill tests **9/9**; the new 390 px browser journey **1/1**, 16.1 s. Initial runs exposed short test budgets and an orphaned cancellation check (fixed), a test selector, then a real menu overlay defect (fixed without force-clicks). Build retains a dynamic-file-tracing warning in the researcher; no deployment was performed. Full suites from a clean public clone are still pending; this remains a draft.
+Source-checkout validation: `npm test -- --maxWorkers=1` **167/167**; lint, typecheck and build passed; skill tests **9/9**; the new 390 px browser journey **1/1**, 16.1 s. Initial runs exposed short test budgets and an orphaned cancellation check (fixed), a test selector, then a real menu overlay defect (fixed without force-clicks). Build retains a dynamic-file-tracing warning in the researcher; no deployment was performed.
+
+Fresh public clone (starting commit `5319501`, Node 20.19.2, npm 9.2.0):
+
+| Command | Result |
+|---|---|
+| `npm ci --no-audit --no-fund` | Passed, 451 packages from the lockfile |
+| `npm run lint`, `npm run typecheck`, `npm run build` | Passed; build warning noted above |
+| `npm test -- --maxWorkers=1` | **167/167**, 21 files |
+| `npm run test:private -- --reporter=line` | **17/17**, including the new mobile first-run journey |
+| `npm run test:e2e -- --reporter=line` | **6/6**, M0 |
+| `python3 -m unittest discover -s skill-tests -v` | **9/9**, installed entry point and original preservation |
+
+The first install hit ENOSPC in the temporary volume; only this task's redundant dependency/build copies were removed, then `npm ci` passed. The first complete private browser run passed 16/17: an older invitation test matched two counters after the new journey created another invitation. Its assertion now targets the invitation's unique label. Lint/typecheck and all 17 browser tests passed again; application code was unchanged by that test fix. All 228 manifest files and 26 relative entry-document links were checked. This remains a draft, with synthetic search events and no live model/archive benchmark.
 
 ---
 

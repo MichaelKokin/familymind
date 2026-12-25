@@ -1,6 +1,6 @@
 {
   "format": "familymind-public-source-v1",
-  "preparedAt": "2026-12-25T08:34:24.392Z",
+  "preparedAt": "2026-12-25T08:49:21.098Z",
   "files": [
     {
       "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
@@ -99,13 +99,13 @@
     },
     {
       "path": "docs/FUNCTIONAL_GAPS.md",
-      "sha256": "6c4cafe3676d76a134b5ecc51ad246959c6ca3ce556c72613d7d1243211cb036",
-      "bytes": 5856
+      "sha256": "054e655f96ab2be1a2938e4948efa2f5c247d4db8d69c2ab7dd16c9826178bda",
+      "bytes": 5978
     },
     {
       "path": "docs/IMPLEMENTATION_STATUS.md",
-      "sha256": "3de1d3a84d939f94fed7b71bad55671e2a1997284b643c94fc75a03d4bf61b4a",
-      "bytes": 5238
+      "sha256": "8965457662348a2b0f4a6cb96cce937f6ef019156ecab378cd45680e14c4a467",
+      "bytes": 6418
     },
     {
       "path": "docs/M1_PILOT_CHECKLIST.md",
@@ -174,8 +174,8 @@
     },
     {
       "path": "e2e/private-start.spec.ts",
-      "sha256": "4b2fb8afdf373a0325c9e48148ea352e0f917ba4ae0f59dbddf46d07d9351412",
-      "bytes": 12180
+      "sha256": "83f58ca3ef3951132f8c0e7e0fbef52bb74e9650e4bb1ccbfc0ab4d42823e160",
+      "bytes": 12378
     },
     {
       "path": "e2e/private-viewer.spec.ts",
@@ -239,8 +239,8 @@
     },
     {
       "path": "README.ru.md",
-      "sha256": "ad2a2fbfe4e614e923bcf984a4a6956f446d5000805422300d33e3abd847f606",
-      "bytes": 4207
+      "sha256": "63e896af97c007cb52bbb13eed0b1e6bf84014039ca1ce287434e09559fa3c10",
+      "bytes": 4503
     },
     {
       "path": "scripts/audit-private-case.mjs",

@@ -156,6 +156,8 @@ test("the operator issues a start link from the members page and a newcomer cann
   await expect(page.getByTestId("private-case")).toBeVisible();
   await page.goto("/case/members");
   await expect(page.getByRole("heading", { name: links.title })).toBeVisible();
+  const label = `Synthetic operator invitation ${randomUUID()}`;
+  await page.getByLabel(links.label, { exact: true }).fill(label);
   await page.getByLabel(links.uses).fill("1");
   await page.getByRole("button", { name: links.issue }).click();
   const url = (await page.getByTestId("start-link-url").textContent()) ?? "";
@@ -174,5 +176,5 @@ test("the operator issues a start link from the members page and a newcomer cann
   await expect(newcomer.getByRole("heading", { name: links.title })).toHaveCount(0);
   await context.close();
   await page.reload();
-  await expect(page.getByText("пришло 1 из 1")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: label }).getByText("пришло 1 из 1", { exact: true })).toBeVisible();
 });
