@@ -1,8 +1,7 @@
-import { constants } from "node:fs";
-import { lstat, open, realpath } from "node:fs/promises";
 import path from "node:path";
 import { assertPrivateId } from "./model";
 import { loadOwnedCase, privateFailure, privateHeaders } from "./runtime";
+import { privateStorage } from "./storage";
 import { privateCaseText as t } from "../i18n/private-case";
 
 export const MAX_REPORT_BYTES = 20 * 1024 * 1024;
@@ -12,26 +11,9 @@ const headers = { ...privateHeaders, "Content-Type": "text/html; charset=utf-8",
 /** The filename comes only from the authenticated case, never request parameters. */
 export async function readCaseReport(root: string, caseId: string): Promise<string> {
   assertPrivateId(caseId);
-  const directory = path.join(root, "reports");
-  const directoryStat = await lstat(directory);
-  if (!directoryStat.isDirectory() || directoryStat.isSymbolicLink()) throw new Error("UNSAFE_REPORT");
-  const actualRoot = await realpath(root);
-  if (await realpath(directory) !== path.join(actualRoot, "reports")) throw new Error("UNSAFE_REPORT");
-  const handle = await open(path.join(directory, `${caseId}.html`), constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
-  try {
-    const info = await handle.stat();
-    if (!info.isFile() || info.size > MAX_REPORT_BYTES) throw new Error("INVALID_REPORT");
-    // Bounded reads also handle a file growing after stat without allocating without limit.
-    const buffer = Buffer.alloc(MAX_REPORT_BYTES + 1);
-    let size = 0;
-    while (size < buffer.length) {
-      const { bytesRead } = await handle.read(buffer, size, buffer.length - size, size);
-      if (!bytesRead) break;
-      size += bytesRead;
-    }
-    if (size > MAX_REPORT_BYTES) throw new Error("INVALID_REPORT");
-    return buffer.subarray(0, size).toString("utf8");
-  } finally { await handle.close(); }
+  const bytes = await privateStorage().readBytes(path.join(root, "reports", `${caseId}.html`), MAX_REPORT_BYTES, { fresh: false });
+  if (bytes === null) throw new Error("REPORT_MISSING");
+  return bytes.toString("utf8");
 }
 
 function unavailable(status: number, title: string, message: string): Response {

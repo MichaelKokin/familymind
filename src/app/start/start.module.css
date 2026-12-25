@@ -1,0 +1,51 @@
+/* Family Mind · вход по стартовой ссылке · design system v1 (paper, graphite, one green accent). */
+.root {
+  --bg: #f6f3ed; --paper: #fffdf8; --paper2: #f2ede3; --ink: #252822; --ink2: #4f524a; --muted: #6e6a60;
+  --line: #e5dfd2; --line2: #d6cfbf; --accent: #526b5c; --accentInk: #f6f3ed; --accentSoft: #e6ece4; --danger: #9a4a3a;
+  --serif: var(--font-serif, "Literata"), Georgia, "Times New Roman", serif;
+  --ui: var(--font-sans, "Golos Text"), -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Arial, sans-serif;
+  min-height: 100dvh; background: var(--bg); color: var(--ink); font-family: var(--ui);
+  display: flex; align-items: center; justify-content: center; padding: 32px 20px;
+}
+.card { width: 100%; max-width: 460px; }
+.brand { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 22px; }
+.family { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto 26px; overflow: visible; }
+.family .ghost { fill: var(--paper); stroke: var(--line2); stroke-dasharray: 3 4; }
+.family .ghostText { fill: var(--muted); font: 400 11px var(--ui); }
+.family .line { stroke: var(--line2); stroke-width: 1.2; fill: none; }
+.family .me { fill: var(--paper); stroke: var(--accent); stroke-width: 1.6; }
+.family .meInitial { fill: var(--accent); font: 500 26px var(--serif); }
+.family .meName { fill: var(--ink); font: 500 13px var(--serif); }
+.title { font: 400 34px/1.15 var(--serif); letter-spacing: -0.01em; margin: 0 0 12px; }
+.lead { color: var(--ink2); font-size: 15px; line-height: 1.6; margin: 0 0 24px; }
+.form { display: grid; gap: 16px; }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 13px; color: var(--ink2); }
+.field label span { color: var(--muted); }
+.input {
+  width: 100%; font: inherit; font-size: 17px; color: var(--ink); background: var(--paper);
+  border: 1px solid var(--line2); border-radius: 12px; padding: 13px 14px; outline: none;
+}
+.input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accentSoft); }
+.nameInput { font-family: var(--serif); font-size: 20px; }
+.row { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 12px; }
+.error { color: var(--danger); font-size: 13px; margin: -4px 0 0; }
+.primary {
+  font: inherit; font-size: 16px; background: var(--accent); color: var(--accentInk); border: 0;
+  border-radius: 999px; padding: 15px 20px; cursor: pointer; margin-top: 4px;
+}
+.primary:hover:not(:disabled) { background: #46604f; }
+.primary:disabled { opacity: 0.6; cursor: progress; }
+.secondary {
+  font: inherit; font-size: 15px; background: var(--paper); color: var(--ink); border: 1px solid var(--line2);
+  border-radius: 999px; padding: 13px 20px; cursor: pointer; text-align: center; text-decoration: none;
+}
+.actions { display: grid; gap: 10px; margin-top: 8px; }
+.privacy { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 18px 0 0; }
+.notice h1 { font: 400 28px/1.2 var(--serif); margin: 0 0 10px; }
+.notice p { color: var(--ink2); line-height: 1.6; margin: 0 0 18px; }
+@media (max-width: 420px) {
+  .root { align-items: flex-start; padding-top: 28px; }
+  .title { font-size: 30px; }
+  .row { grid-template-columns: 1fr; }
+}

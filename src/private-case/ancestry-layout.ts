@@ -1,7 +1,9 @@
 
-export const ANCESTRY_CARD_WIDTH = 258;
-export const ANCESTRY_CARD_HEIGHT = 228;
-export const ANCESTRY_GENERATION_GAP = 360;
+// Photo-first person card (design system v1): the photograph takes the upper part of the card,
+// the kinship line, the name and the dates sit below it. Rows leave room for calm vertical links.
+export const ANCESTRY_CARD_WIDTH = 236;
+export const ANCESTRY_CARD_HEIGHT = 272;
+export const ANCESTRY_GENERATION_GAP = 392;
 const SLOT_WIDTH = ANCESTRY_CARD_WIDTH + 76;
 const BRANCH_GAP = 100;
 const MAX_OCCURRENCES = 1000;

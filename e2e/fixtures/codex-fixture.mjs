@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
+import { tmpdir } from "node:os";
 
 // Test-only executable. It performs no model or network calls and refuses non-test roots.
 const root = process.env.FAMILYMIND_PRIVATE_E2E_ROOT;
@@ -19,12 +20,21 @@ if (process.argv.includes("features") && process.argv.includes("list")) {
 }
 const outputIndex = process.argv.indexOf("--output-last-message");
 const output = outputIndex >= 0 ? process.argv[outputIndex + 1] : null;
+const schemaIndex = process.argv.indexOf("--output-schema");
+const schema = schemaIndex >= 0 ? JSON.parse(await readFile(process.argv[schemaIndex + 1], "utf8")) : {};
+// The real research runner uses an isolated temporary directory. The fixture
+// remains gated by the synthetic root above and emits no real network calls.
+if (schema.properties?.candidates) {
+  if (!output || !path.dirname(output).startsWith(path.join(tmpdir(), "familymind-research-")) || path.basename(output) !== "result.json") process.exit(3);
+  process.env.FIXTURE_RESEARCH_MODE = "same-host";
+  await import("../../tests/helpers/codex-research-fixture.mjs");
+  await new Promise((resolve) => process.stdin.once("end", resolve));
+  process.exit(0);
+}
 if (!output || !path.resolve(output).startsWith(`${path.resolve(root)}${path.sep}`)) process.exit(3);
 
 let input = "";
 for await (const chunk of process.stdin) input += chunk;
-const schemaIndex = process.argv.indexOf("--output-schema");
-const schema = schemaIndex >= 0 ? JSON.parse(await readFile(process.argv[schemaIndex + 1], "utf8")) : {};
 const chat = Boolean(schema.properties?.paragraphs);
 const search = Boolean(schema.properties?.leads);
 if (chat || search) {

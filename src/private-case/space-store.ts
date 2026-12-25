@@ -1,14 +1,9 @@
-import { constants } from "node:fs";
-import * as fs from "node:fs/promises";
 import path from "node:path";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { assertPrivateId, PrivateCaseError } from "./model";
 import { DEFAULT_PRIVATE_ROOT, ensurePrivateDir, ensurePrivateRoot, readPrivateJson, withPrivateLock, writePrivateJson } from "./server-store";
+import { privateStorage } from "./storage";
 import { MAX_MATERIAL_BYTES, parsePrivateSpace, type MaterialMime, type PrivateSpace, type SpaceMaterial } from "./space-model";
-
-function isErrno(error: unknown, code: string): boolean {
-  return error instanceof Error && "code" in error && error.code === code;
-}
 
 export function sha256Hex(bytes: Uint8Array): string {
   return createHash("sha256").update(bytes).digest("hex");
@@ -135,22 +130,13 @@ export class PrivateSpaceStore {
     return raw === null ? null : parsePrivateSpace(raw);
   }
 
-  private async readMediaFile(file: string): Promise<Buffer> {
-    const handle = await fs.open(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  /** Originals are immutable, so cached reads are safe; a missing file is null. */
+  private async readMediaFile(file: string): Promise<Buffer | null> {
     try {
-      const stat = await handle.stat();
-      if (!stat.isFile() || stat.size > MAX_MATERIAL_BYTES) throw new PrivateCaseError("MATERIAL_FILE_CORRUPT");
-      const buffer = Buffer.alloc(stat.size + 1);
-      let size = 0;
-      while (size < buffer.length) {
-        const { bytesRead } = await handle.read(buffer, size, buffer.length - size, size);
-        if (!bytesRead) break;
-        size += bytesRead;
-      }
-      if (size !== stat.size) throw new PrivateCaseError("MATERIAL_FILE_CORRUPT");
-      return buffer.subarray(0, size);
-    } finally {
-      await handle.close();
+      return await privateStorage().readBytes(file, MAX_MATERIAL_BYTES, { fresh: false });
+    } catch (error) {
+      if (error instanceof PrivateCaseError && error.code === "INVALID_STORED_DATA") throw new PrivateCaseError("MATERIAL_FILE_CORRUPT");
+      throw error;
     }
   }
 
@@ -163,53 +149,34 @@ export class PrivateSpaceStore {
     const directory = this.mediaDirectory(caseId);
     await ensurePrivateDir(directory);
     const file = this.mediaPath(caseId, materialId);
-    const existing = await this.readMediaFile(file).catch((error: unknown) => {
-      if (isErrno(error, "ENOENT")) return null;
-      throw error;
-    });
+    const existing = await this.readMediaFile(file);
     if (existing) {
       if (sha256Hex(existing) !== digest) throw new PrivateCaseError("ORIGINAL_IMMUTABLE");
       return { size: bytes.length, sha256: digest, created: false };
     }
-    const temp = path.join(directory, `.write-${randomUUID()}.tmp`);
-    let renamed = false;
     try {
-      const handle = await fs.open(temp, "wx", 0o600);
-      try {
-        await handle.writeFile(bytes);
-        await handle.sync();
-      } finally {
-        await handle.close();
-      }
-      await fs.rename(temp, file);
-      renamed = true;
-    } finally {
-      if (!renamed) await fs.unlink(temp).catch(() => undefined);
+      await privateStorage().writeBytes(file, bytes, { overwrite: false, immutable: true });
+    } catch (error) {
+      // Two uploads raced for the same new id: the first one owns the original.
+      if (error instanceof PrivateCaseError && error.code === "ALREADY_EXISTS") throw new PrivateCaseError("ORIGINAL_IMMUTABLE");
+      throw error;
     }
     return { size: bytes.length, sha256: digest, created: true };
   }
 
   /** Only for a file this process created in the same request before the metadata save failed. */
   async discardMedia(caseId: string, materialId: string): Promise<void> {
-    await fs.unlink(this.mediaPath(caseId, materialId)).catch(() => undefined);
+    await privateStorage().remove(this.mediaPath(caseId, materialId)).catch(() => undefined);
   }
 
   async hasMedia(caseId: string, materialId: string): Promise<boolean> {
-    try {
-      const stat = await fs.lstat(this.mediaPath(caseId, materialId));
-      return stat.isFile() && !stat.isSymbolicLink();
-    } catch (error) {
-      if (isErrno(error, "ENOENT")) return false;
-      throw error;
-    }
+    return privateStorage().exists(this.mediaPath(caseId, materialId));
   }
 
   async readMedia(caseId: string, material: SpaceMaterial): Promise<Buffer> {
     if (!material.original) throw new PrivateCaseError("MATERIAL_FILE_MISSING");
-    const bytes = await this.readMediaFile(this.mediaPath(caseId, material.id)).catch((error: unknown) => {
-      if (isErrno(error, "ENOENT")) throw new PrivateCaseError("MATERIAL_FILE_MISSING");
-      throw error;
-    });
+    const bytes = await this.readMediaFile(this.mediaPath(caseId, material.id));
+    if (!bytes) throw new PrivateCaseError("MATERIAL_FILE_MISSING");
     if (bytes.length !== material.original.size || sha256Hex(bytes) !== material.original.sha256) throw new PrivateCaseError("MATERIAL_FILE_CORRUPT");
     return bytes;
   }

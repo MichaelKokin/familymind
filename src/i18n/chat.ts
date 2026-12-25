@@ -22,6 +22,7 @@ export const chatCopy = {
     CHAT_HISTORY_FULL: "Достигнут лимит 100 вопросов в этом диалоге. История сохранена.",
     CODEX_CHATGPT_LOGIN_REQUIRED: "Для ответа нужен действующий вход Codex через ChatGPT.",
     CODEX_UNAVAILABLE: "Не удалось запустить установленный Codex.",
+    ASSISTANT_UNAVAILABLE: "Помощник работает только на компьютере владельца дела.",
     CHAT_TIMEOUT: "Codex не ответил за отведённое время. Запуск остановлен.",
     CHAT_CANCELLED: "Ответ остановлен.",
     CODEX_TOOL_USE_REFUSED: "Защитная проверка остановила запуск Codex.",

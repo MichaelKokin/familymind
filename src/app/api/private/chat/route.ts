@@ -3,6 +3,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { PrivateCaseError, privateId } from "../../../../private-case/model";
 import { boundedJson, loadOwnedCase, privateFailure, privateJson } from "../../../../private-case/runtime";
+import { assistantAvailable } from "../../../../private-case/storage";
 import { readResearch } from "../../../../private-case/research-server";
 import { listAccessibleNotes } from "../../../../private-case/notes-runtime";
 import { buildChatContext, visibleChatState } from "../../../../private-case/chat-context";
@@ -12,10 +13,12 @@ import { PrivateSpaceStore } from "../../../../private-case/space-store";
 import { cancelChatProcess, executeChatTurn } from "../../../../private-case/chat-runner";
 
 export const runtime = "nodejs";
-export const maxDuration = 360;
+export const maxDuration = 300;
 
 async function ownedChat(request: Request) {
   const owned = await loadOwnedCase(request);
+  // Codex runs only next to the founder's disk and login; a hosted copy says so instead of failing late.
+  if (!assistantAvailable()) throw new PrivateCaseError("ASSISTANT_UNAVAILABLE");
   const scoped = await listAccessibleNotes(request);
   if (scoped.caseId !== owned.value.id) throw new PrivateCaseError("CASE_SCOPE_VIOLATION");
   if (scoped.memberId !== "owner") throw new PrivateCaseError("CASE_ACCESS_FORBIDDEN");

@@ -16,14 +16,24 @@
     "case:open": "node scripts/open-private-case.mjs",
     "case:launch": "node scripts/launch-family-mind.mjs",
     "case:audit": "node scripts/audit-private-case.mjs",
-    "test:private": "node e2e/run-private.mjs"
+    "test:private": "node e2e/run-private.mjs",
+    "case:link": "node scripts/print-access-link.mjs",
+    "case:start-link": "node scripts/print-start-link.mjs",
+    "research:worker": "node scripts/research-worker.mjs",
+    "pilot:mac": "node scripts/pilot-mac.mjs",
+    "case:backup": "node scripts/backup-private-root.mjs",
+    "case:restore": "node scripts/restore-private-root.mjs",
+    "case:migrate": "node scripts/migrate-private-root.mjs",
+    "case:pull": "node scripts/pull-private-root.mjs"
   },
   "dependencies": {
+    "@vercel/blob": "2.8.2",
     "@xyflow/react": "12.12.1",
     "idb": "8.0.4",
     "next": "16.4.5",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "uqr": "0.1.3",
     "zod": "4.6.7"
   },
   "devDependencies": {

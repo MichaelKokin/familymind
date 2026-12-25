@@ -5,10 +5,12 @@ import { PrivateCaseError, privateId, type AIRun } from "@/private-case/model";
 import { executeCaseRun, researchPrompt } from "@/private-case/codex-runner";
 import { methodology } from "@/private-case/methodology";
 import { boundedJson, loadOwnedCase, privateFailure, privateJson } from "@/private-case/runtime";
+import { assistantAvailable } from "@/private-case/storage";
 export const runtime = "nodejs";
 export async function POST(request: Request) {
   try {
     const { store, value } = await loadOwnedCase(request);
+    if (!assistantAvailable()) throw new PrivateCaseError("ASSISTANT_UNAVAILABLE");
     const input = z.object({ expectedRevision: z.number().int(), question: z.string().trim().min(5).max(1000), sourceIds: z.array(privateId).min(1).max(100) }).strict().parse(await boundedJson(request));
     if (input.expectedRevision !== value.revision) throw new PrivateCaseError("STALE_REVISION");
     if (value.aiRuns.some(r => ["queued", "running"].includes(r.status))) throw new PrivateCaseError("ACTIVE_RUN");

@@ -1,0 +1,260 @@
+{
+  "status": "manual-source-check-not-benchmark",
+  "timingScope": "13 measured web calls only; excludes prior exploration, browser, downloads, reading and documentation. No engine elapsed or quality score.",
+  "unmeasuredExploration": {
+    "callCount": 2,
+    "queries": [
+      "Чехов метрическая книга 1860 архив запись рождение",
+      "Ленин метрическая книга 1870 архив запись рождении",
+      "site.archives.gov.ru Ленин метрическая 1870",
+      "site.gosarhro.ru Чехов метрическое 1860",
+      "site.rgali.ru Чехов метрическое свидетельство"
+    ]
+  },
+  "routes": [
+    {
+      "id": "route-1",
+      "startedAt": "2026-12-25T13:03:30.639Z",
+      "toolDurationMs": 1518,
+      "request": {
+        "search_query": [
+          {
+            "q": "site.rusarchives.ru Ленин \"метрической\""
+          },
+          {
+            "q": "site.ulyanovsk-archives.ru \"1870\" \"Владимир\""
+          },
+          {
+            "q": "site.mos.ru Чехов Книппер \"1901\" архив"
+          }
+        ],
+        "response_length": "long"
+      },
+      "outcome": "Broad site-restricted queries returned mainly literary/secondary material, not proof of missing archive records."
+    },
+    {
+      "id": "route-2",
+      "startedAt": "2026-12-25T13:03:38.877Z",
+      "toolDurationMs": 1532,
+      "request": {
+        "search_query": [
+          {
+            "q": "Ленин метрическая запись 1870 архив подлинник"
+          }
+        ],
+        "response_length": "short"
+      },
+      "outcome": "Found RGASPI inventory and a case lead."
+    },
+    {
+      "id": "route-3",
+      "startedAt": "2026-12-25T13:03:51.176Z",
+      "toolDurationMs": 1259,
+      "request": {
+        "open": [
+          {
+            "ref_id": "https://rgaspi-site.dlibrary.org/ru/nodes/13-opis-4-lichnye-dokumenty-v-i-lenina"
+          }
+        ],
+        "search_query": [
+          {
+            "q": "site.rgali.ru \"Выписка\" \"Таганрога\""
+          }
+        ],
+        "response_length": "long"
+      },
+      "outcome": "Opened inventory; unrelated Taganrog municipal results rejected."
+    },
+    {
+      "id": "route-4",
+      "startedAt": "2026-12-25T13:04:01.606Z",
+      "toolDurationMs": 1448,
+      "request": {
+        "click": [
+          {
+            "ref_id": "https://rgaspi-site.dlibrary.org/ru/nodes/13-opis-4-lichnye-dokumenty-v-i-lenina",
+            "id": 11
+          }
+        ],
+        "search_query": [
+          {
+            "q": "\"Чехов\" \"метрическая\" \"549\" \"14\""
+          }
+        ],
+        "response_length": "short"
+      },
+      "outcome": "Opened RGASPI case 1; unrelated search results not used."
+    },
+    {
+      "id": "route-5",
+      "startedAt": "2026-12-25T13:04:08.406Z",
+      "toolDurationMs": 1350,
+      "request": {
+        "open": [
+          {
+            "ref_id": "https://rgaspi-site.dlibrary.org/ru/nodes/5816"
+          },
+          {
+            "ref_id": "https://genealogyrus.ru/blog/tpost/fk8oyb5h31-metricheskaya-zapis-o-brake-ap-chehova-i"
+          }
+        ],
+        "response_length": "long"
+      },
+      "outcome": "Read RGASPI catalogue metadata and Chekhov republication; catalogue had no scan."
+    },
+    {
+      "id": "route-6",
+      "startedAt": "2026-12-25T13:04:23.932Z",
+      "toolDurationMs": 2226,
+      "request": {
+        "search_query": [
+          {
+            "q": "\"Чехов\" \"122\" \"2125\""
+          },
+          {
+            "q": "\"Ульянова\" \"метрическая\" site.docs.historyrussia.org"
+          }
+        ],
+        "click": [
+          {
+            "ref_id": "https://genealogyrus.ru/blog/tpost/fk8oyb5h31-metricheskaya-zapis-o-brake-ap-chehova-i",
+            "id": 9
+          }
+        ],
+        "response_length": "short"
+      },
+      "outcome": "Located public JPEG; search results included unrelated mathematics text, not a historical record."
+    },
+    {
+      "id": "route-7",
+      "startedAt": "2026-12-25T13:04:38.757Z",
+      "toolDurationMs": 1380,
+      "request": {
+        "search_query": [
+          {
+            "q": "\"Ленин\" \"метрическая\" \"archives\""
+          }
+        ],
+        "response_length": "short"
+      },
+      "outcome": "Search did not produce an additional independently verified birth document."
+    },
+    {
+      "id": "route-8",
+      "startedAt": "2026-12-25T13:04:50.218Z",
+      "toolDurationMs": 2080,
+      "request": {
+        "open": [
+          {
+            "ref_id": "https://static10.labirint.ru/books/745699/demo.pdf"
+          }
+        ],
+        "response_length": "short"
+      },
+      "outcome": "Opened publisher preview PDF."
+    },
+    {
+      "id": "route-9",
+      "startedAt": "2026-12-25T13:05:01.645Z",
+      "toolDurationMs": 3218,
+      "request": {
+        "screenshot": [
+          {
+            "ref_id": "https://static10.labirint.ru/books/745699/demo.pdf",
+            "pageno": 11
+          }
+        ],
+        "response_length": "short"
+      },
+      "outcome": "Web screenshot returned a reference without usable image in this interface; PDF subsequently rendered locally."
+    },
+    {
+      "id": "route-10",
+      "startedAt": "2026-12-25T13:05:50.503Z",
+      "toolDurationMs": 1831,
+      "request": {
+        "search_query": [
+          {
+            "q": "\"Чехов\" \"Книппер\" \"метрическая\" \"ЦГА\""
+          }
+        ],
+        "response_length": "short"
+      },
+      "outcome": "Found alternate Chekhov marriage in forum results; rejected identity match."
+    },
+    {
+      "id": "route-11",
+      "startedAt": "2026-12-25T13:06:00.471Z",
+      "toolDurationMs": 1365,
+      "request": {
+        "search_query": [
+          {
+            "q": "\"Чехова\" \"Книппер\" \"метрической\" \"уникальных\""
+          }
+        ],
+        "response_length": "short"
+      },
+      "outcome": "Found archive exhibition route and index spelling discrepancy; index page still required checking."
+    },
+    {
+      "id": "route-12",
+      "startedAt": "2026-12-25T13:06:11.646Z",
+      "toolDurationMs": 3678,
+      "request": {
+        "open": [
+          {
+            "ref_id": "https://xn--80afdeortubqdm9h.xn--p1ai/articles/2025/01/29/glavarhiv-opublikoval-redkie-dokumenty-k-165-letiiu-chehova"
+          },
+          {
+            "ref_id": "https://beta.apicrafter.ru/tables/datamos/perechendokumentovvklyuchennyhvgosudarstvennyyreestrunikalnyhdokumentovarhivnogofondagorodamoskvy/sample"
+          }
+        ],
+        "response_length": "short"
+      },
+      "outcome": "Read exhibition announcement; index-page open failed."
+    },
+    {
+      "id": "route-13",
+      "startedAt": "2026-12-25T13:06:22.926Z",
+      "toolDurationMs": 1648,
+      "request": {
+        "click": [
+          {
+            "ref_id": "https://xn--80afdeortubqdm9h.xn--p1ai/articles/2025/01/29/glavarhiv-opublikoval-redkie-dokumenty-k-165-letiiu-chehova",
+            "id": 7
+          }
+        ],
+        "response_length": "short"
+      },
+      "outcome": "Exhibition open failed in web; browser subsequently returned ERR_EMPTY_RESPONSE."
+    }
+  ],
+  "downloadChecks": [
+    {
+      "url": "https://static.tildacdn.com/tild3836-6336-4631-b466-303261316138/10_det.jpg",
+      "bytes": 464035,
+      "elapsedSeconds": 0.283,
+      "sha256": "e58845a3fc1ee75c402eba5da66832b4626c18384daca45861d63dfdfcf7f53f"
+    },
+    {
+      "url": "https://static10.labirint.ru/books/745699/demo.pdf",
+      "bytes": 1766400,
+      "elapsedSeconds": 0.651,
+      "sha256": "03f7130dcb7ed007bf808b98ae2f6147545cfdfa7330e278487584d95b55ae01"
+    }
+  ],
+  "engineRuns": [
+    {
+      "method": "upstream-1.83.0",
+      "status": "not_run",
+      "elapsedSeconds": null,
+      "reason": "No new model sessions permitted"
+    },
+    {
+      "method": "familymind-ba47c46",
+      "status": "not_run",
+      "elapsedSeconds": null,
+      "reason": "Actual adapter launches a new codex exec --ephemeral session"
+    }
+  ]
+}

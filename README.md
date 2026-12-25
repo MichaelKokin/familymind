@@ -1,48 +1,30 @@
-# FamilyMind
+# Family Mind
 
-Локальный прототип пространства семейного исследования: Canvas, люди, документы, источники, утверждения и проверка предложенных связей. Интерфейс на русском.
+[Русский](README.ru.md) · [Install and first run](docs/FIRST_RUN.md) · [Feedback / feature request](https://github.com/MichaelKokin/familymind/issues/new?template=feedback.yml) · [Report a bug](https://github.com/MichaelKokin/familymind/issues/new?template=bug_report.yml)
 
-Этот репозиторий содержит код, вымышленные примеры и техническую документацию. Настоящих семейных данных, переписки, рабочих сессий и внутренних продуктовых материалов здесь нет. Приложение не развёрнуто как публичный сервис.
+A private family-history space with **you at the centre of a personal canvas**. Add a relative or material, ask one question about a deceased ancestor, review an agent's candidate sources, and keep a useful find as a hypothesis. Accepting a find does not prove a relationship.
 
-## Запуск синтетического демо
+This is an experimental local product, with a Russian interface. Source is available for inspection; **no overall application license has been declared**. The repository contains code and fictional fixtures, not a family's data, credentials or personal configuration.
 
-Нужен Node.js >=20.19. Проверяемая конфигурация: Node 20.20.0 и версии из `package-lock.json`.
+## Try it with your own data
 
-```bash
-npm ci
-npm run dev
-```
+Follow the [first-run guide](docs/FIRST_RUN.md): Node.js >=20.19, `npm ci`, build, a private directory outside the clone, and `npm run case:start-link`. You get a new space without a prepared dossier. Research uses **your own compatible Codex CLI and ChatGPT sign-in**. Other agent executables are not yet integrated.
 
-Откройте http://127.0.0.1:3000. Вымышленная семья, редактор, оригиналы документов, отдельные статусы доказательств и review, сохранение IndexedDB, JSON export/import работают локально. Данные браузера могут быть удалены; сохраняйте экспорт. Настоящие материалы в этот режим не добавляйте.
+For a quick synthetic demo: `npm ci && npm run dev`, then open `http://127.0.0.1:3000/`. That mode stores fictional data in the browser. Use the private-space setup for your own material.
 
-Production-запуск: `npm run build`, затем `npm start`. Сервер слушает только `127.0.0.1`, а не локальную сеть.
+## What works, and what does not
 
-## Частный локальный режим
+- New space from self, relatives, original materials, movable canvas and server persistence.
+- A question in a deceased person's card → configured researcher → source candidates → review → next step. Search depends on accessible sources; a find is not guaranteed.
+- One-click **Сохранить как гипотезу** (“Save as hypothesis”), with provenance and relationship evidence preserved.
+- Same-case canvas export/import with material originals and layout. Member notes, chat and full job history are outside that bundle.
 
-Код также содержит `/case`, `/case/explore` и `/case/members`. Он требует отдельно подготовленного дела вне checkout и одноразового входа. Пустой clone не содержит личного дела. Для существующего локального дела используйте `npm run case:launch` на macOS либо `npm run case:open` при работающем сервере.
+No GEDCOM, cross-case full-family transfer, general agent adapter, authenticated archive browser or durable search checkpoint yet. The synthetic browser journey runs real application code with a fake CLI; it does not demonstrate live archival search quality. See [functional gaps and before/after](docs/FUNCTIONAL_GAPS.md) and [actual validation](docs/IMPLEMENTATION_STATUS.md).
 
-Доступны анализ выбранных материалов через установленный Codex с текущим входом ChatGPT, ответы с источниками и локальные личные/семейные заметки. Новый API-ключ не подключается. Внешний поиск из приложения сейчас недоступен. Частный канвас редактируется владельцем поверх неизменяемого подготовленного среза: близкие с явной связью, материалы с оригиналами, сохраняемая композиция, экспорт/импорт, компактный помощник и ручной операторский маршрут находки без имитации автоматического поиска (см. `docs/PRIVATE_EXPLORE.md`). Это не завершённый многопользовательский пилот.
+An optional [standalone skill](docs/FAMILY_MIND_SKILL.md) supports a guided session in your agent; it does not replace the app's researcher. The vendored research method is pinned to 1.34.0. Its MIT notice applies to that dependency only, not the application or the new skill.
 
-## Проверки
+## Help improve it
 
-```bash
-npm run lint
-npm test
-npm run typecheck
-npm run build
-npm run test:private
-npm run test:e2e -- --reporter=line
-```
+[Open an issue](https://github.com/MichaelKokin/familymind/issues/new/choose) with a minimum use case and expected outcome. **Do not attach family personal data**, documents, photos, correspondence, access links or secrets. [Contributing](CONTRIBUTING.md) explains tests and PRs. Claude reviews external suggestions first; Dot discusses scope with Misha. There is no automatic processing, execution or merging.
 
-Private E2E создаёт временное синтетическое хранилище, использует подставной CLI вместо модели и порт 3001. M0 E2E использует порт 3002. Реальные дела и рабочий сервер 3000 не используются тестами. Перед сборкой учитывайте уже запущенный production: после пересборки `.next` ему нужен перезапуск.
-
-## Документация
-
-- [Состояние публичной версии](docs/IMPLEMENTATION_STATUS.md)
-- [Локальное исследовательское дело](docs/PRIVATE_CASE.md), [семейное пространство](docs/PRIVATE_EXPLORE.md)
-- [Чат](docs/FAMILY_CHAT.md), [заметки участников](docs/MEMBER_NOTES.md)
-- [Формат переноса](docs/TRANSFER_FORMAT.md), [отчёт](docs/RESEARCH_REPORT.md)
-- [Условия закрытого пилота](docs/M1_PILOT_CHECKLIST.md)
-- [Происхождение зависимостей](docs/DEPENDENCIES.md)
-
-Используемая часть `ex-ussr-kinship-research` закреплена на версии 1.34.0; её исходники, контрольные суммы и лицензия MIT находятся в `vendor/ex-ussr-kinship-research/`. Лицензия стороннего модуля не является лицензией всего приложения. Общая лицензия проекта пока не объявлена.
+Issue forms in this trial PR become available in GitHub's chooser after the maintainer merges them into the default branch. Until then, the existing Issues page accepts ordinary reports with the same privacy boundary.

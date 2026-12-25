@@ -31,7 +31,7 @@ test.beforeEach(async () => {
 async function openSpace(page: Page) {
   await page.goto(`/case#token=${encodeURIComponent(token)}&view=explore`);
   await expect(page.getByTestId("private-explore")).toBeVisible();
-  await expect(page.getByTestId("space-save-state")).toContainText(`${s.revision} 0`);
+  await expect(page.getByTestId("space-save-state")).toHaveAttribute("data-revision", "0");
 }
 const spaceState = async (page: Page) => (await (await page.request.get("/api/private/space")).json()) as SpaceStateResponse;
 const openAddMenu = async (page: Page, option: string) => {
@@ -49,7 +49,8 @@ test("owner adds a parent and a photo, moves cards, and composition survives rel
   const map = page.getByTestId("research-map");
   const inspector = page.getByTestId("research-inspector");
   await expect(map.getByRole("button", { name: /^Иван Учебный, Вы,/ })).toBeVisible();
-  await expect(page.getByTestId("first-callout")).toBeVisible();
+  // A family that arrived prepared (research snapshot) gets no "add someone" hint over its cards.
+  await expect(page.getByTestId("first-callout")).toHaveCount(0);
   await expect(page.getByTestId("guide-step")).toHaveText(s.guide.add_material.title.replace("{name}", "Иван Учебный"));
 
   await openAddMenu(page, s.add.parent);
@@ -63,7 +64,7 @@ test("owner adds a parent and a photo, moves cards, and composition survives rel
   await expect(personForm).toHaveCount(0);
   await expect(map.getByRole("button", { name: /^Пётр Примерный, Отец,/ })).toBeVisible();
   await expect(inspector.getByRole("heading", { name: "Пётр Примерный", exact: true })).toBeVisible();
-  await expect(page.getByTestId("space-save-state")).toContainText(`${s.revision} 1`);
+  await expect(page.getByTestId("space-save-state")).toHaveAttribute("data-revision", "1");
   await expect(page.getByTestId("first-callout")).toHaveCount(0);
   let state = await spaceState(page);
   const fatherId = state.space.people[0].id;
@@ -178,7 +179,8 @@ test("a manual lead becomes a candidate the owner contests, records as nothing f
   await expect(inspector.getByRole("heading", { name: s.leadDefaultQuestion.replace("{name}", "Иван Учебный"), exact: true })).toBeVisible();
   await expect(inspector.getByTestId("lead-status")).toHaveText(s.leadStatus.open);
   await expect(page.getByTestId("research-state")).toHaveText(s.researchState.replace("{open}", "1").replace("{pending}", "0"));
-  await expect(page.getByText(s.researchManual, { exact: true })).toBeVisible();
+  // Where the live researcher is available, the "no automatic search" note would be false and is not shown.
+  await expect(page.getByText(s.researchManual, { exact: true })).toHaveCount(0);
 
   await inspector.getByRole("button", { name: s.leadAddFind, exact: true }).click();
   const findForm = page.getByTestId("find-form");

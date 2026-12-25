@@ -10,10 +10,10 @@ export async function POST(request: Request) {
     const session = await access.exchange(request, token);
     if (!await store.load(session.caseId)) throw new Error("missing case");
     const response = privateJson({ caseId: session.caseId });
-    response.headers.append("Set-Cookie", sessionCookie(session.token, session.expiresAt));
+    response.headers.append("Set-Cookie", sessionCookie(session.token, session.expiresAt, access.secure));
     // Explicit owner sign-in replaces the browser's previous member identity.
     // Ordinary requests with a stale member cookie still fail closed.
-    response.headers.append("Set-Cookie", clearMemberCookie());
+    response.headers.append("Set-Cookie", clearMemberCookie(access.secure));
     return response;
   } catch (error) { return privateFailure(error); }
 }

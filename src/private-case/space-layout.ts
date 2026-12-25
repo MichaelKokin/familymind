@@ -4,10 +4,10 @@ import type { PrivateSpace, SpaceFind, SpaceLead, SpaceMaterial, SpacePerson, Sp
 
 /** Composition merges the immutable snapshot with owner-added records; the
  * layout derives positions only for cards without a saved manual position. */
-export const MATERIAL_CARD_WIDTH = 224;
-export const MATERIAL_CARD_HEIGHT = 156;
-export const FIND_CARD_WIDTH = 240;
-export const FIND_CARD_HEIGHT = 176;
+export const MATERIAL_CARD_WIDTH = 220;
+export const MATERIAL_CARD_HEIGHT = 200;
+export const FIND_CARD_WIDTH = 236;
+export const FIND_CARD_HEIGHT = 188;
 const PERSON_WIDTH = ANCESTRY_CARD_WIDTH;
 const PERSON_HEIGHT = ANCESTRY_CARD_HEIGHT;
 const ROW_GAP = ANCESTRY_GENERATION_GAP;

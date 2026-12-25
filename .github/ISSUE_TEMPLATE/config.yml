@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: First run / Первый запуск
+    url: https://github.com/MichaelKokin/familymind/blob/main/docs/FIRST_RUN.md
+    about: Installation, supported agent and limits / Установка, агент и ограничения

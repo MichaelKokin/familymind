@@ -1,0 +1,21 @@
+# /etc/systemd/system/familymind-backup.service
+# Ежедневная проверенная копия приватного корня (см. familymind-backup.timer).
+[Unit]
+Description=Family Mind private root backup
+After=familymind.service
+
+[Service]
+Type=oneshot
+User=familymind
+Group=familymind
+WorkingDirectory=/opt/familymind/app
+EnvironmentFile=/etc/familymind/familymind.env
+# 14 последних архивов; каталог /var/lib/familymind-backups создаётся службой с правами 0700.
+ExecStart=/usr/bin/node scripts/backup-private-root.mjs --out /var/lib/familymind-backups --keep 14
+StateDirectory=familymind familymind-backups
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true

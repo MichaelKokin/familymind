@@ -10,7 +10,7 @@
   --amber: #9b6c32;
   --danger: #a55236;
   --shadow: 0 14px 45px #243e3510;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans, "Golos Text"), -apple-system, "SF Pro Text", "Segoe UI", Arial, sans-serif;
   color: var(--ink);
   background: var(--bg);
   font-size: 14px;

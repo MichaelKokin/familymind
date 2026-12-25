@@ -1,11 +1,11 @@
 import { createHash, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import path from "node:path";
 import { z } from "zod";
-import { assertLocalRequest, LocalCaseAccess, DEFAULT_LOCAL_ORIGIN } from "./access";
+import { assertLocalRequest, cookieAttributes, LocalCaseAccess, DEFAULT_LOCAL_ORIGIN } from "./access";
 import { assertPrivateId, PrivateCaseError } from "./model";
 import { DEFAULT_PRIVATE_ROOT, ensurePrivateDir, ensurePrivateRoot, readPrivateJson, withPrivateLock, writePrivateJson } from "./server-store";
 import { MemberNotesStore } from "./member-store";
-import type { FamilyMember, MemberPrincipal } from "./member-model";
+import type { FamilyMember, MemberAccess, MemberPrincipal } from "./member-model";
 
 export const MEMBER_COOKIE = "fm_member_session";
 const sessionTtlMs = 8 * 60 * 60 * 1000;
@@ -17,11 +17,11 @@ type AuthState = z.infer<typeof stateSchema>;
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const equal = (a: string, b: string) => timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
 
-export function memberSessionCookie(token: string, expiresAt: string) {
+export function memberSessionCookie(token: string, expiresAt: string, secure = false) {
   if (!tokenPattern.test(token) || !Number.isFinite(Date.parse(expiresAt))) throw new PrivateCaseError("INVALID_SESSION");
-  return `${MEMBER_COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/api/private; Expires=${new Date(expiresAt).toUTCString()}`;
+  return `${MEMBER_COOKIE}=${token}; ${cookieAttributes(secure)}; Expires=${new Date(expiresAt).toUTCString()}`;
 }
-export function clearMemberCookie() { return `${MEMBER_COOKIE}=; HttpOnly; SameSite=Strict; Path=/api/private; Max-Age=0`; }
+export function clearMemberCookie(secure = false) { return `${MEMBER_COOKIE}=; ${cookieAttributes(secure)}; Max-Age=0`; }
 
 /** A member capability is never accepted by owner-only LocalCaseAccess. */
 export class MemberSessionAccess {
@@ -31,6 +31,8 @@ export class MemberSessionAccess {
     this.owner = new LocalCaseAccess(root, origin);
     this.notes = new MemberNotesStore(root);
   }
+  /** Mirrors the owner access: `Secure` cookies for the hosted https origin. */
+  get secure() { return this.owner.secure; }
   private get directory() { return path.join(this.root, "member-auth"); }
   private get file() { return path.join(this.directory, "sessions.json"); }
   private async prepare() { await ensurePrivateRoot(this.root); await ensurePrivateDir(this.directory); }
@@ -53,7 +55,7 @@ export class MemberSessionAccess {
   }
   async requireOwner(request: Request): Promise<MemberPrincipal> {
     const session = await this.owner.require(request);
-    return { ...session, memberId: "owner", role: "owner" };
+    return { ...session, memberId: "owner", role: "owner", access: "space" };
   }
   async require(request: Request): Promise<MemberPrincipal> {
     assertLocalRequest(request, this.origin);
@@ -64,16 +66,22 @@ export class MemberSessionAccess {
     const digest = hash(token);
     const session = (await this.read()).sessions.find(s => equal(s.digest, digest) && Date.parse(s.expiresAt) > Date.now());
     if (!session) throw new PrivateCaseError("UNAUTHORIZED");
-    await this.notes.activeMember(session.caseId, session.memberId);
-    return { caseId: session.caseId, memberId: session.memberId, sessionId: session.id, role: "member" };
+    // Access is read from the member record on every request, so narrowing it or revoking the member takes effect at once.
+    const member = await this.notes.activeMember(session.caseId, session.memberId);
+    return { caseId: session.caseId, memberId: session.memberId, sessionId: session.id, role: "member", access: member.access };
   }
-  async invite(request: Request, displayName: string) {
+  async invite(request: Request, displayName: string, access: MemberAccess = "notes") {
     const principal = await this.requireOwner(request);
     if (request.method !== "POST") throw new PrivateCaseError("METHOD_FORBIDDEN");
-    const member = await this.notes.addMember(principal, displayName);
+    const member = await this.notes.addMember(principal, displayName, access);
     try {
       return await this.issueInvite(principal, member);
     } catch (error) { await this.notes.revokeMember(principal, member.id); throw error; }
+  }
+  async setAccess(request: Request, memberId: string, access: MemberAccess) {
+    const principal = await this.requireOwner(request);
+    if (request.method !== "POST") throw new PrivateCaseError("METHOD_FORBIDDEN");
+    return this.notes.setAccess(principal, memberId, access);
   }
   async reinvite(request: Request, memberId: string) {
     const principal = await this.requireOwner(request);

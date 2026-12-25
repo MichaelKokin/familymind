@@ -1,9 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { PrivateCaseError, privateId } from "./model";
+import { PrivateCaseError, privateId, type PrivateCase } from "./model";
+import { canViewSpace } from "./member-model";
+import { memberRuntime } from "./notes-runtime";
 import type { PrivateResearch } from "./research-model";
 import { readResearch } from "./research-server";
 import { boundedJson, loadOwnedCase, privateFailure, privateHeaders, privateJson } from "./runtime";
+import type { PrivateCaseStore } from "./server-store";
+import { assistantAvailable } from "./storage";
 import { applySpaceAction, initialSpace, spaceActionSchema, type SpaceContext } from "./space-logic";
 import {
   MAX_MATERIAL_BYTES,
@@ -44,7 +48,12 @@ export const spaceBundleSchema = z.object({
   files: z.array(bundleFileSchema).max(500),
 }).strict();
 export type SpaceBundle = z.infer<typeof spaceBundleSchema>;
+/** Who is looking at the space. Viewers are invited family members with a read-only grant. */
+export type SpacePrincipal = { role: "owner" } | { role: "viewer"; memberId: string; displayName: string };
 export type SpaceStateResponse = {
+  principal: SpacePrincipal;
+  /** Codex assistant and research runs exist only on the founder's computer; hosted copies say "unavailable". */
+  assistant: "local" | "unavailable";
   space: PrivateSpace;
   snapshot: PrivateResearch | null;
   snapshotDigest: string | null;
@@ -66,8 +75,27 @@ export function spaceFailure(error: unknown) {
   return privateFailure(error);
 }
 
-async function spaceSession(request: Request) {
-  const owned = await loadOwnedCase(request);
+/**
+ * The owner reads and writes. A member whose grant includes the space may only
+ * read (space, media). Every other member identity, and every write by a member,
+ * is refused server-side before any case file is opened.
+ */
+async function spaceSession(request: Request, mode: "read" | "write") {
+  const members = memberRuntime();
+  const who = await members.access.require(request);
+  let owned: { value: PrivateCase; store: PrivateCaseStore };
+  let principal: SpacePrincipal;
+  if (who.role === "owner") {
+    owned = await loadOwnedCase(request);
+    principal = { role: "owner" };
+  } else {
+    if (mode !== "read" || !canViewSpace(who)) throw new PrivateCaseError("CASE_ACCESS_FORBIDDEN");
+    const value = await members.store.load(who.caseId);
+    if (!value) throw new PrivateCaseError("CASE_NOT_FOUND");
+    const { member } = await members.notes.account(who);
+    owned = { value, store: members.store };
+    principal = { role: "viewer", memberId: who.memberId, displayName: member.displayName };
+  }
   const store = new PrivateSpaceStore(owned.store.root);
   let snapshot: PrivateResearch | null = null;
   try {
@@ -86,12 +114,14 @@ async function spaceSession(request: Request) {
     snapshotRelationships: snapshot?.relationships.map((relation) => ({ from: relation.from, to: relation.to, kind: relation.kind })) ?? [],
     newId: (prefix) => `${prefix}_${randomUUID()}`,
   };
-  return { owned, store, snapshot, snapshotDigest, space, snapshotPeopleIds, context };
+  return { owned, principal, store, snapshot, snapshotDigest, space, snapshotPeopleIds, context };
 }
 type SpaceSession = Awaited<ReturnType<typeof spaceSession>>;
 
 function stateResponse(session: SpaceSession, space: PrivateSpace, status = 200, created?: SpaceStateResponse["created"]) {
   const body: SpaceStateResponse = {
+    principal: session.principal,
+    assistant: assistantAvailable() ? "local" : "unavailable",
     space,
     snapshot: session.snapshot,
     snapshotDigest: session.snapshotDigest,
@@ -103,7 +133,7 @@ function stateResponse(session: SpaceSession, space: PrivateSpace, status = 200,
 
 export async function getSpace(request: Request) {
   try {
-    const session = await spaceSession(request);
+    const session = await spaceSession(request, "read");
     return stateResponse(session, session.space);
   } catch (error) {
     return spaceFailure(error);
@@ -112,7 +142,7 @@ export async function getSpace(request: Request) {
 
 export async function mutateSpace(request: Request) {
   try {
-    const session = await spaceSession(request);
+    const session = await spaceSession(request, "write");
     const parsed = mutateRequestSchema.safeParse(await boundedJson(request));
     if (!parsed.success) throw new PrivateCaseError("INVALID_REQUEST");
     if (parsed.data.expectedRevision !== session.space.revision) throw new PrivateCaseError("STALE_REVISION");
@@ -126,7 +156,7 @@ export async function mutateSpace(request: Request) {
 
 export async function addMaterial(request: Request) {
   try {
-    const session = await spaceSession(request);
+    const session = await spaceSession(request, "write");
     const parsed = materialRequestSchema.safeParse(await boundedJson(request, MAX_MATERIAL_REQUEST_BYTES));
     if (!parsed.success) throw new PrivateCaseError("INVALID_REQUEST");
     if (parsed.data.expectedRevision !== session.space.revision) throw new PrivateCaseError("STALE_REVISION");
@@ -169,7 +199,7 @@ function asciiFileName(name: string): string {
 
 export async function serveMedia(request: Request) {
   try {
-    const session = await spaceSession(request);
+    const session = await spaceSession(request, "read");
     const id = new URL(request.url).searchParams.get("id") ?? "";
     if (!privateId.safeParse(id).success) throw new PrivateCaseError("MATERIAL_NOT_FOUND");
     const material = session.space.materials.find((item) => item.id === id);
@@ -195,7 +225,7 @@ export async function serveMedia(request: Request) {
 
 export async function exportSpace(request: Request) {
   try {
-    const session = await spaceSession(request);
+    const session = await spaceSession(request, "write");
     const files: SpaceBundle["files"] = [];
     for (const material of session.space.materials) {
       if (!material.original) continue;
@@ -246,7 +276,7 @@ export function mergeImportedSpace(current: PrivateSpace, incoming: PrivateSpace
 
 export async function importSpace(request: Request) {
   try {
-    const session = await spaceSession(request);
+    const session = await spaceSession(request, "write");
     const parsed = z.object({ expectedRevision: z.number().int().nonnegative(), bundle: spaceBundleSchema }).strict().safeParse(await boundedJson(request, MAX_SPACE_IMPORT_BYTES));
     if (!parsed.success) throw new PrivateCaseError("INVALID_IMPORT");
     const { expectedRevision, bundle } = parsed.data;
