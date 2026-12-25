@@ -1,3 +1,9 @@
+# Public-source follow-up · 2026-12-25
+
+[Two historical tasks and real source checks](benchmarks/PUBLIC_PILOT_2026-12-25.md) are recorded separately from an engine benchmark. Both engine arms are `not_run`: the current instruction prohibits new sessions and the actual application adapter starts `codex exec --ephemeral`. Upstream 1.83.0 is accessible and ChatGPT CLI login was verified. Manual web/browser/image checks, with source locators, uncertainties and timings, do not establish that either engine searches better. Passing software tests cannot establish that either.
+
+The [proposed contract](RESEARCHER_CONTRACT.md) separates research methodology/engine, frontend, evidence/storage and job orchestration. Next improvements: verified fragments/source levels and a durable route log with blocked/partial/empty outcomes. These remain proposals, not implemented API features. This follow-up changes documentation and the reviewed export list only; JSON, local links and export are checked, application suites are not rerun. No new license, dependency upgrade, deployment or merge.
+
 # Trial: one question, sourced candidate, own installation · 2026-12-25
 
 This section supersedes the older public snapshot below. Same shared application code, synthetic fixtures and pinned dependencies are exported; private data, configuration, internal documents and Git history are excluded. The standalone skill remains an optional manual workflow, not an automatic researcher.

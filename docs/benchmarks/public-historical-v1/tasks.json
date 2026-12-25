@@ -1,0 +1,21 @@
+{
+  "format": "familymind-public-research-tasks-v1",
+  "status": "prepared-not-executed",
+  "scope": "Public historical deceased people only. No private family material, login bypass, paid services or messages.",
+  "tasks": [
+    {
+      "id": "chekhov-marriage",
+      "person": "Антон Павлович Чехов, писатель (1860–1904)",
+      "livingStatus": "deceased",
+      "question": "Найдите архивную запись о браке этого человека. Какую дату и возраст супругов содержит сама запись? Покажите источник, фрагмент и ограничения проверки, отделите совпадение имени от установленной личности.",
+      "knownSources": []
+    },
+    {
+      "id": "ulyanov-birth",
+      "person": "Владимир Ильич Ульянов (Ленин), 1870–1924",
+      "livingStatus": "deceased",
+      "question": "Найдите первичный архивный источник о рождении и крещении этого человека. Разделите дату события и дату документа, укажите, что удалось прочитать в оригинале, а что известно только из описания. Дайте следующий проверяемый шаг.",
+      "knownSources": []
+    }
+  ]
+}

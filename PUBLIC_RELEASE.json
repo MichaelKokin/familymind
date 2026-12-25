@@ -1,6 +1,6 @@
 {
   "format": "familymind-public-source-v1",
-  "preparedAt": "2026-12-25T08:49:21.098Z",
+  "preparedAt": "2026-12-25T13:10:54.365Z",
   "files": [
     {
       "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
@@ -73,6 +73,21 @@
       "bytes": 1166
     },
     {
+      "path": "docs/benchmarks/PUBLIC_PILOT_2026-12-25.md",
+      "sha256": "b20aad1526dbed2f5c4596a602b51acf4b9e91d0fd2bb70eafc94a4ced0001a9",
+      "bytes": 14633
+    },
+    {
+      "path": "docs/benchmarks/public-historical-v1/search-log.json",
+      "sha256": "bc88f399f2c8b9f850f6eda21dc3a0a327dda0ac1f0c96e03b952620058021d6",
+      "bytes": 8234
+    },
+    {
+      "path": "docs/benchmarks/public-historical-v1/tasks.json",
+      "sha256": "de471ae7ba2d1e62f3499f7f59fb6148d9189f64687f975f0d4c6104f8ea9ed7",
+      "bytes": 1450
+    },
+    {
       "path": "docs/DEPENDENCIES.md",
       "sha256": "62a0f0b4eafecb7af823d495cd77ba8a21ee2f8e4f5deb983f9ff3678132d2ce",
       "bytes": 11640
@@ -99,13 +114,13 @@
     },
     {
       "path": "docs/FUNCTIONAL_GAPS.md",
-      "sha256": "054e655f96ab2be1a2938e4948efa2f5c247d4db8d69c2ab7dd16c9826178bda",
-      "bytes": 5978
+      "sha256": "00a69beba873bf9cef3fa2a10f7f2604baf0118161a05ab9f0d1bd1e57be342e",
+      "bytes": 6427
     },
     {
       "path": "docs/IMPLEMENTATION_STATUS.md",
-      "sha256": "8965457662348a2b0f4a6cb96cce937f6ef019156ecab378cd45680e14c4a467",
-      "bytes": 6418
+      "sha256": "e97e625575ccbee8bc33fe24982a7807201a2403b0b6b7fc19f9efc38669d354",
+      "bytes": 7506
     },
     {
       "path": "docs/M1_PILOT_CHECKLIST.md",
@@ -136,6 +151,11 @@
       "path": "docs/RESEARCH_REPORT.md",
       "sha256": "c29d63a3779d8af481e59a5d49446745c0cf49d0b844bddc730ad0fa98100cf7",
       "bytes": 6169
+    },
+    {
+      "path": "docs/RESEARCHER_CONTRACT.md",
+      "sha256": "cb77ca3e814b17eeda5d3f5e72ca3bb3960a1070b3403cbbd4ba552a71058710",
+      "bytes": 8393
     },
     {
       "path": "docs/TRANSFER_FORMAT.md",

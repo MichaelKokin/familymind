@@ -2,6 +2,8 @@
 
 Target: another person installs the same product, uses their own data and agent, asks a question about a deceased ancestor, reviews sourced candidates and keeps their work. Data, credentials, personal configuration and internal materials stay separate. Matching the old UI is not the goal.
 
+Follow-up after the 25 December request: [four component boundaries and proposed frontend contract](RESEARCHER_CONTRACT.md); [real public-source checks and the blocked comparative benchmark](benchmarks/PUBLIC_PILOT_2026-12-25.md). Neither passing software tests nor that manual source check establishes search superiority. Both engine runs remain `not_run` because the current instruction prohibits new sessions; the actual app runner creates one.
+
 The comparison is code inspection, not a usability study or live search benchmark. Public main at review start: `404eada`; the trial branch also brings existing application modules that had not reached public main. No private Git history or family case is included.
 
 | Capability | Public main before this PR | Existing product / remaining gap | Trial step |
