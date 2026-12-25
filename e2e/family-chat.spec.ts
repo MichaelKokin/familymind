@@ -23,7 +23,7 @@ test.beforeEach(async () => {
   await new PrivateCaseStore(root).save(value, null);
   await mkdir(path.join(root, "research"), { recursive: true, mode: 0o700 });
   await writeFile(path.join(root, "research", `${caseId}.json`), JSON.stringify(syntheticResearch()), { mode: 0o600 });
-  await new MemberNotesStore(root).create({ caseId, memberId: "owner", role: "owner", sessionId: "synthetic-session" }, { personId: "synthetic-a", visibility: "private", text: "SYNTHETIC_PRIVATE_OWNER_NOTE_MARKER" }, ["synthetic-a"]);
+  await new MemberNotesStore(root).create({ caseId, memberId: "owner", role: "owner", access: "space", sessionId: "synthetic-session" }, { personId: "synthetic-a", visibility: "private", text: "SYNTHETIC_PRIVATE_OWNER_NOTE_MARKER" }, ["synthetic-a"]);
   ({ token } = await new LocalCaseAccess(root, origin).createBootstrap(caseId));
 });
 

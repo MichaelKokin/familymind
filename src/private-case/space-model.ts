@@ -63,20 +63,20 @@ export const spaceMaterialSchema = z.object({ id: privateId, ...materialInputSch
   .refine((material) => (material.kind !== "note" && material.kind !== "link") || material.original === null)
   .refine((material) => material.kind !== "photo" || material.original === null || material.original.mime.startsWith("image/"));
 
-/** A lead is one research question the owner formulates from a card. In this
- * delivery every search is performed manually by an operator outside the app;
- * the application records the question, what was checked and the outcome. */
+/** A lead is one research question about a person. The owner writes it by hand
+ * ("manual"), or the researcher opens it when it starts a live search
+ * ("researcher"); either way the application records what was checked and the outcome. */
 export const leadStatusSchema = z.enum(["open", "needs_detail", "candidate", "nothing_found", "done", "cancelled"]);
 export const leadInputSchema = z.object({ personId: privateId.nullable(), question: brief, placeText: short, periodText: short }).strict();
 export const leadPatchSchema = z.object({ question: brief, placeText: short, periodText: short, coverage: text, missingDetail: short, nextQuestion: short }).partial().strict();
-export const spaceLeadSchema = z.object({ id: privateId, ...leadInputSchema.shape, mode: z.literal("manual"), status: leadStatusSchema, coverage: text, missingDetail: short, nextQuestion: short, ...audit }).strict();
+export const spaceLeadSchema = z.object({ id: privateId, ...leadInputSchema.shape, mode: z.enum(["manual", "researcher"]), status: leadStatusSchema, coverage: text, missingDetail: short, nextQuestion: short, ...audit }).strict();
 /** A find is a candidate match for a lead: a real source, who it may concern and
  * why. The owner decides; acceptance places a material and never proves kinship. */
 export const findStatusSchema = z.enum(["candidate", "accepted", "contested", "rejected"]);
 export const findNoveltySchema = z.enum(["new", "known"]);
 export const findSourceSchema = z.object({ title: brief, url: safeUrlSchema, locator: short, excerpt: text, kind: short, dateText: short }).strict();
 export const findInputSchema = z.object({ leadId: privateId.nullable(), personIds: z.array(privateId).max(50).refine(unique), title: brief, source: findSourceSchema, why: z.string().trim().min(1).max(5000), novelty: findNoveltySchema }).strict();
-export const spaceFindSchema = z.object({ id: privateId, ...findInputSchema.shape, performedBy: z.literal("operator_manual"), status: findStatusSchema, decisionReason: text, decidedAt: timestamp.nullable(), materialId: privateId.nullable(), ...audit }).strict()
+export const spaceFindSchema = z.object({ id: privateId, ...findInputSchema.shape, performedBy: z.enum(["operator_manual", "researcher"]), status: findStatusSchema, decisionReason: text, decidedAt: timestamp.nullable(), materialId: privateId.nullable(), ...audit }).strict()
   .refine((find) => (find.status === "candidate") === (find.decidedAt === null))
   .refine((find) => (find.status === "accepted") === (find.materialId !== null))
   .refine((find) => find.status === "candidate" || find.decisionReason.trim().length > 0)

@@ -2,7 +2,7 @@ import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { assertPrivateId, PrivateCaseError } from "./model";
 import { DEFAULT_PRIVATE_ROOT, ensurePrivateDir, ensurePrivateRoot, readPrivateJson, withPrivateLock, writePrivateJson } from "./server-store";
-import { canReadNote, memberSchema, noteSchema, parseMemberSpace, type FamilyMember, type MemberNote, type MemberPrincipal, type MemberSpace } from "./member-model";
+import { canReadNote, memberSchema, noteSchema, parseMemberSpace, type FamilyMember, type MemberAccess, type MemberNote, type MemberPrincipal, type MemberSpace } from "./member-model";
 
 /** Notes are deliberately separate from owner-only case exports and AI run files. */
 export class MemberNotesStore {
@@ -13,7 +13,7 @@ export class MemberNotesStore {
   private async read(caseId: string): Promise<MemberSpace> {
     await this.prepare();
     const raw = await readPrivateJson(this.file(caseId));
-    const value = raw === null ? { schemaVersion: 1, caseId, members: [{ id: "owner", displayName: "Владелец дела", role: "owner", active: true, createdAt: new Date().toISOString() }], notes: [] } : raw;
+    const value = raw === null ? { schemaVersion: 1, caseId, members: [{ id: "owner", displayName: "Владелец дела", role: "owner", active: true, createdAt: new Date().toISOString(), access: "space" }], notes: [] } : raw;
     const space = parseMemberSpace(value);
     if (space.caseId !== caseId) throw new PrivateCaseError("NOTES_STORAGE_CORRUPT");
     return space;
@@ -33,17 +33,30 @@ export class MemberNotesStore {
     if (!member) throw new PrivateCaseError("UNAUTHORIZED");
     return member;
   }
-  async addMember(owner: MemberPrincipal, displayName: string): Promise<FamilyMember> {
+  async addMember(owner: MemberPrincipal, displayName: string, access: MemberAccess = "notes"): Promise<FamilyMember> {
     if (owner.role !== "owner") throw new PrivateCaseError("MEMBER_FORBIDDEN");
     await this.prepare();
     return withPrivateLock(this.directory, owner.caseId, async () => {
       const space = await this.read(owner.caseId); this.requireMember(space, owner);
       if (space.members.length >= 50) throw new PrivateCaseError("MEMBER_LIMIT");
-      const member = memberSchema.safeParse({ id: `member_${randomUUID()}`, displayName, role: "member", active: true, createdAt: new Date().toISOString() });
+      const member = memberSchema.safeParse({ id: `member_${randomUUID()}`, displayName, role: "member", active: true, createdAt: new Date().toISOString(), access });
       if (!member.success) throw new PrivateCaseError("INVALID_MEMBER");
       space.members.push(member.data);
       await writePrivateJson(this.file(owner.caseId), parseMemberSpace(space));
       return member.data;
+    });
+  }
+  /** Only the owner widens or narrows a member's view; the change applies to the member's very next request. */
+  async setAccess(owner: MemberPrincipal, memberId: string, access: MemberAccess): Promise<FamilyMember> {
+    if (owner.role !== "owner" || memberId === "owner") throw new PrivateCaseError("MEMBER_FORBIDDEN");
+    assertPrivateId(memberId); await this.prepare();
+    return withPrivateLock(this.directory, owner.caseId, async () => {
+      const space = await this.read(owner.caseId); this.requireMember(space, owner);
+      const member = space.members.find(m => m.id === memberId && m.role === "member" && m.active);
+      if (!member) throw new PrivateCaseError("MEMBER_NOT_FOUND");
+      member.access = access;
+      await writePrivateJson(this.file(owner.caseId), parseMemberSpace(space));
+      return member;
     });
   }
   async revokeMember(owner: MemberPrincipal, memberId: string): Promise<void> {

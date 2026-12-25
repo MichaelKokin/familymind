@@ -206,8 +206,9 @@ test("owner can recover from the locked screen and open the family space directl
   await writeFile(path.join(root!, "research", `${value.id}.json`), JSON.stringify(syntheticResearch()), { mode: 0o600 });
   await page.goto("/case/explore");
   await expect(page.getByText(explore.lockedHint, { exact: true })).toBeVisible();
-  await page.getByRole("link", { name: explore.back, exact: true }).click();
-  await expect(page.getByText("npm run case:launch", { exact: true })).toBeVisible();
+  // The locked screen speaks to a person, not an operator: no dossier link, no terminal commands.
+  await expect(page.getByRole("link", { name: explore.back, exact: true })).toHaveCount(0);
+  await expect(page.getByText("npm run", { exact: false })).toHaveCount(0);
   await page.goto(`/case#token=${encodeURIComponent(token)}&view=explore`);
   await expect(page.getByTestId("private-explore")).toBeVisible();
   await expect(page).toHaveURL(`${origin}/case/explore`);
@@ -268,7 +269,8 @@ test("ancestry starts with the owner and never draws a maternal grandmother as t
   await expect(page.getByTestId("research-map").getByRole("button", { name: /^Иван Учебный, Вы,/ })).toBeVisible();
   await expect(page.getByTestId("research-map").getByRole("button", { name: /^Пётр Примерный, Отец,/ })).toBeVisible();
   await page.getByRole("button", { name: explore.allGenerations, exact: true }).click();
-  await page.getByTestId("research-map").getByRole("button", { name: /^Вера Учебная, Мать → Мать,/ }).click();
+  // Cards name the kinship in plain words; the role chain stays available in the panel.
+  await page.getByTestId("research-map").getByRole("button", { name: /^Вера Учебная, Бабушка по маме,/ }).click();
   await expect(inspector.getByRole("heading", { name: "Вера Учебная", exact: true })).toBeVisible();
   await expect(inspector.getByText("Вы → Мать → Мать", { exact: true })).toBeVisible();
   await inspector.getByRole("button", { name: /Мать: Вера Учебная.*Ребёнок: Анна Учебная/ }).click();

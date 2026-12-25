@@ -173,7 +173,7 @@ describe("private space API", () => {
     const malformed = await mutateSpace(request("/mutate", { body: { expectedRevision: 1, action: { action: "layout", positions: { "person:synthetic-b": { x: Number.NaN, y: 0 } } } }, raw: '{"expectedRevision":1,"action":{"action":"layout","positions":{"person:synthetic-b":{"x":"1e400","y":0}}}}', token: owner }));
     expect(malformed.status).toBe(400);
     expect(await new PrivateSpaceStore(root).load("case_synthetic")).toEqual(state.space);
-    const people = await peopleForMember(root, { caseId: "case_synthetic", memberId: "owner", role: "owner", sessionId: "s" });
+    const people = await peopleForMember(root, { caseId: "case_synthetic", memberId: "owner", role: "owner", access: "space", sessionId: "s" });
     expect(people.map((person) => person.name)).toEqual(["Иван Учебный", "Анна Учебная", "Пётр Учебный"]);
   });
 

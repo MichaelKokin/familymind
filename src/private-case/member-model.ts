@@ -1,9 +1,15 @@
 import { z } from "zod";
 import { privateId, PrivateCaseError } from "./model";
 
+/** What an invited family member may open: notes only, or notes plus a read-only view of the space. */
+export const memberAccessSchema = z.enum(["notes", "space"]);
+export type MemberAccess = z.infer<typeof memberAccessSchema>;
+
 export const memberSchema = z.object({
   id: privateId, displayName: z.string().trim().min(1).max(120),
   role: z.enum(["owner", "member"]), active: z.boolean(), createdAt: z.iso.datetime(),
+  // Records written before 8 November 2026 carry no access field: they stay notes-only.
+  access: memberAccessSchema.default("notes"),
 }).strict();
 export const noteSchema = z.object({
   id: privateId, caseId: privateId, personId: privateId, authorId: privateId,
@@ -17,7 +23,8 @@ export const memberSpaceSchema = z.object({
 export type FamilyMember = z.infer<typeof memberSchema>;
 export type MemberNote = z.infer<typeof noteSchema>;
 export type MemberSpace = z.infer<typeof memberSpaceSchema>;
-export type MemberPrincipal = { caseId: string; memberId: string; role: "owner" | "member"; sessionId: string };
+/** The owner always has `access: "space"`; a member's access is re-read from disk on every request. */
+export type MemberPrincipal = { caseId: string; memberId: string; role: "owner" | "member"; access: MemberAccess; sessionId: string };
 export type MemberPerson = { id: string; name: string };
 export type MemberAccount = { principal: MemberPrincipal; member: FamilyMember; members: FamilyMember[]; people: MemberPerson[] };
 
@@ -32,4 +39,9 @@ export function parseMemberSpace(input: unknown): MemberSpace {
 
 export function canReadNote(note: MemberNote, principal: MemberPrincipal): boolean {
   return note.caseId === principal.caseId && (note.authorId === principal.memberId || note.visibility === "family");
+}
+
+/** Read access to the family space: the owner, or a member explicitly granted the space view. */
+export function canViewSpace(principal: MemberPrincipal): boolean {
+  return principal.role === "owner" || principal.access === "space";
 }

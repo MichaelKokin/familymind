@@ -1,5 +1,3 @@
-import { constants } from "node:fs";
-import * as fs from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
 import { createHash, randomUUID } from "node:crypto";
@@ -10,6 +8,9 @@ import {
   PrivateCaseError,
   type PrivateCase,
 } from "./model";
+import { privateStorage } from "./storage";
+
+export { MAX_PRIVATE_CASE_BYTES } from "./storage-contract";
 
 export const DEFAULT_PRIVATE_ROOT = path.join(
   homedir(),
@@ -18,84 +19,16 @@ export const DEFAULT_PRIVATE_ROOT = path.join(
   "FamilyMind",
   "private-cases",
 );
-export const MAX_PRIVATE_CASE_BYTES = 4 * 1024 * 1024;
-
-function isErrno(error: unknown, code: string): boolean {
-  return error instanceof Error && "code" in error && error.code === code;
-}
-
-export async function ensurePrivateDir(directory: string): Promise<void> {
-  await fs.mkdir(directory, { recursive: true, mode: 0o700 });
-  const stat = await fs.lstat(directory);
-  if (!stat.isDirectory() || stat.isSymbolicLink())
-    throw new PrivateCaseError("UNSAFE_STORAGE_PATH");
-  await fs.chmod(directory, 0o700);
-}
-
-export async function ensurePrivateRoot(root: string): Promise<void> {
-  if (!path.isAbsolute(root)) throw new PrivateCaseError("UNSAFE_STORAGE_PATH");
-  await ensurePrivateDir(root);
-  const [actual, checkout] = await Promise.all([
-    fs.realpath(root),
-    fs.realpath(process.cwd()),
-  ]);
-  if (actual === checkout || actual.startsWith(`${checkout}${path.sep}`))
-    throw new PrivateCaseError("PRIVATE_DATA_IN_CHECKOUT");
-}
-
-export async function readPrivateJson(file: string): Promise<unknown | null> {
-  let handle;
-  try {
-    handle = await fs.open(file, constants.O_RDONLY | constants.O_NOFOLLOW);
-  } catch (error) {
-    if (isErrno(error, "ENOENT")) return null;
-    throw new PrivateCaseError("STORAGE_READ_FAILED");
-  }
-  try {
-    const stat = await handle.stat();
-    if (!stat.isFile() || stat.size > MAX_PRIVATE_CASE_BYTES)
-      throw new PrivateCaseError("INVALID_STORED_DATA");
-    try {
-      return JSON.parse(await handle.readFile("utf8"));
-    } catch {
-      throw new PrivateCaseError("INVALID_STORED_DATA");
-    }
-  } finally {
-    await handle.close();
-  }
-}
-
-export async function writePrivateJson(
-  file: string,
-  value: unknown,
-): Promise<void> {
-  const data = JSON.stringify(value, null, 2) + "\n";
-  if (Buffer.byteLength(data) > MAX_PRIVATE_CASE_BYTES)
-    throw new PrivateCaseError("CASE_TOO_LARGE");
-  const directory = path.dirname(file);
-  await ensurePrivateDir(directory);
-  const temp = path.join(directory, `.write-${randomUUID()}.tmp`);
-  let renamed = false;
-  try {
-    const handle = await fs.open(temp, "wx", 0o600);
-    try {
-      await handle.writeFile(data, "utf8");
-      await handle.sync();
-    } finally {
-      await handle.close();
-    }
-    await fs.rename(temp, file);
-    renamed = true;
-  } finally {
-    if (!renamed) await fs.unlink(temp).catch(() => undefined);
-  }
-  const parent = await fs.open(directory, "r");
-  try {
-    await parent.sync();
-  } finally {
-    await parent.close();
-  }
-}
+// The storage primitives below keep their historical names; the backend (disk
+// or private object store) is chosen by FAMILYMIND_STORAGE, see storage.ts.
+export const ensurePrivateDir = (directory: string): Promise<void> =>
+  privateStorage().ensureDir(directory);
+export const ensurePrivateRoot = (root: string): Promise<void> =>
+  privateStorage().ensureRoot(root);
+export const readPrivateJson = (file: string): Promise<unknown | null> =>
+  privateStorage().readJson(file);
+export const writePrivateJson = (file: string, value: unknown): Promise<void> =>
+  privateStorage().writeJson(file, value);
 
 // Review changes workflow only. Hash the original proposed payload so a later
 // export still detects edits to the AI's observations, rationale or evidence.
@@ -175,34 +108,12 @@ function assertHistoryPreserved(current: PrivateCase, next: PrivateCase): void {
   }
 }
 
-/** Cross-process exclusion: stale locks fail closed, never guessed away. */
-export async function withPrivateLock<T>(
+/** Cross-process exclusion: stale locks fail closed on disk and expire in the store. */
+export const withPrivateLock = <T>(
   directory: string,
   key: string,
   fn: () => Promise<T>,
-): Promise<T> {
-  await ensurePrivateDir(directory);
-  const filename = path.join(directory, `.${assertPrivateId(key)}.lock`);
-  let lock;
-  for (let attempt = 0; attempt < 100; attempt++) {
-    try {
-      lock = await fs.open(filename, "wx", 0o600);
-      break;
-    } catch (error) {
-      if (!isErrno(error, "EEXIST"))
-        throw new PrivateCaseError("STORAGE_WRITE_FAILED");
-      if (attempt === 99) throw new PrivateCaseError("STORE_BUSY");
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    }
-  }
-  if (!lock) throw new PrivateCaseError("STORE_BUSY");
-  try {
-    return await fn();
-  } finally {
-    await lock.close();
-    await fs.unlink(filename);
-  }
-}
+): Promise<T> => privateStorage().withLock(directory, key, fn);
 
 export class PrivateCaseStore {
   readonly root: string;

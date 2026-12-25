@@ -18,7 +18,10 @@ import {
 
 export const SESSION_COOKIE = "fm_private_session";
 export const DEFAULT_LOCAL_ORIGIN = "http://127.0.0.1:3000";
-const TOKEN_TTL_MS = 8 * 60 * 60 * 1000;
+/** Owner session created by a one-use link: a month on that device; the server can revoke it (logout, sessions file). */
+const OWNER_SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+/** Owner sessions across every space of this deployment (start links create one space per person). */
+const MAX_OWNER_SESSIONS = 500;
 const digestSchema = z.string().regex(/^[a-f0-9]{64}$/);
 const recordSchema = z
   .object({
@@ -31,7 +34,7 @@ const recordSchema = z
 const authSchema = z
   .object({
     bootstraps: z.array(recordSchema).max(100),
-    sessions: z.array(recordSchema).max(100),
+    sessions: z.array(recordSchema).max(MAX_OWNER_SESSIONS),
   })
   .strict();
 type AuthState = z.infer<typeof authSchema>;
@@ -41,16 +44,22 @@ const digest = (token: string) =>
 const constantEqual = (a: string, b: string) =>
   timingSafeEqual(Buffer.from(a, "hex"), Buffer.from(b, "hex"));
 
-function trustedOrigin(origin: string): URL {
+/**
+ * Two trusted shapes, nothing else: plain http on the loopback address for the
+ * founder's own computer, or an https hostname served by a TLS proxy on the same
+ * machine (private hosting). Paths, credentials, queries and fragments are refused.
+ */
+export function trustedOrigin(origin: string): URL {
   let url;
   try {
     url = new URL(origin);
   } catch {
     throw new PrivateCaseError("INVALID_LOCAL_ORIGIN");
   }
+  const loopback = url.protocol === "http:" && url.hostname === "127.0.0.1";
+  const hosted = url.protocol === "https:" && url.hostname !== "";
   if (
-    url.protocol !== "http:" ||
-    url.hostname !== "127.0.0.1" ||
+    (!loopback && !hosted) ||
     url.username ||
     url.password ||
     url.pathname !== "/" ||
@@ -61,18 +70,27 @@ function trustedOrigin(origin: string): URL {
   return url;
 }
 
+/** True when the configured origin is served over https behind a proxy. */
+export const isHostedOrigin = (origin: string) =>
+  trustedOrigin(origin).protocol === "https:";
+
 /** Protect reads too: a loopback socket alone does not stop DNS rebinding or CSRF. */
 export function assertLocalRequest(
   request: Request,
   origin = DEFAULT_LOCAL_ORIGIN,
 ): void {
   const allowed = trustedOrigin(origin);
+  const hosted = allowed.protocol === "https:";
   const incoming = new URL(request.url);
-  // Next 16 canonicalizes Route Handler URLs to localhost even when bound to
-  // 127.0.0.1. This internal spelling is safe only with the exact external Host
-  // below; client Origin and forwarded Host remain independently checked.
-  const nextInternalOrigin = incoming.protocol === allowed.protocol &&
-    incoming.hostname === "localhost" && incoming.port === allowed.port;
+  // Next builds Route Handler URLs from its own listen address (localhost or
+  // 127.0.0.1 and the listen port; the scheme follows X-Forwarded-Proto), never
+  // from the client. That internal spelling is accepted only together with the
+  // exact external Host below; client Origin and forwarded Host stay independent.
+  const internalHost = ["localhost", "127.0.0.1"].includes(incoming.hostname);
+  const nextInternalOrigin = hosted
+    ? internalHost
+    : internalHost && incoming.protocol === allowed.protocol &&
+      incoming.port === allowed.port;
   if (
     (incoming.origin !== allowed.origin && !nextInternalOrigin) ||
     request.headers.get("host") !== allowed.host
@@ -81,6 +99,15 @@ export function assertLocalRequest(
   const forwardedHost = request.headers.get("x-forwarded-host");
   if (forwardedHost && forwardedHost !== allowed.host)
     throw new PrivateCaseError("HOST_FORBIDDEN");
+  if (hosted) {
+    // The app listens on loopback only; the TLS proxy in front of it must mark
+    // every hop as https. A plain-http request that reached the port is refused.
+    const hops = (request.headers.get("x-forwarded-proto") || "")
+      .split(",")
+      .map((part) => part.trim());
+    if (hops.some((part) => part !== "https"))
+      throw new PrivateCaseError("TRANSPORT_FORBIDDEN");
+  }
   const requestOrigin = request.headers.get("origin");
   const mutation = !["GET", "HEAD", "OPTIONS"].includes(
     request.method.toUpperCase(),
@@ -93,22 +120,34 @@ export function assertLocalRequest(
     throw new PrivateCaseError("ORIGIN_FORBIDDEN");
 }
 
-export function sessionCookie(token: string, expiresAt: string): string {
+/** Shared cookie attributes; `Secure` is added for the hosted https origin. */
+export const cookieAttributes = (secure: boolean) =>
+  `HttpOnly; SameSite=Strict; Path=/api/private${secure ? "; Secure" : ""}`;
+
+export function sessionCookie(
+  token: string,
+  expiresAt: string,
+  secure = false,
+): string {
   if (!tokenPattern.test(token) || !Number.isFinite(Date.parse(expiresAt)))
     throw new PrivateCaseError("INVALID_SESSION");
-  return `${SESSION_COOKIE}=${token}; HttpOnly; SameSite=Strict; Path=/api/private; Expires=${new Date(expiresAt).toUTCString()}`;
+  return `${SESSION_COOKIE}=${token}; ${cookieAttributes(secure)}; Expires=${new Date(expiresAt).toUTCString()}`;
 }
-export function clearSessionCookie(): string {
-  return `${SESSION_COOKIE}=; HttpOnly; SameSite=Strict; Path=/api/private; Max-Age=0`;
+export function clearSessionCookie(secure = false): string {
+  return `${SESSION_COOKIE}=; ${cookieAttributes(secure)}; Max-Age=0`;
 }
 
 export class LocalCaseAccess {
   readonly root: string;
   readonly origin: string;
+  /** Cookies carry `Secure` when the trusted origin is https. */
+  readonly secure: boolean;
   constructor(root = DEFAULT_PRIVATE_ROOT, origin = DEFAULT_LOCAL_ORIGIN) {
     if (!path.isAbsolute(root)) throw new PrivateCaseError("UNSAFE_STORAGE_PATH");
     this.root = root;
-    this.origin = trustedOrigin(origin).origin;
+    const trusted = trustedOrigin(origin);
+    this.origin = trusted.origin;
+    this.secure = trusted.protocol === "https:";
   }
   private get directory() {
     return path.join(this.root, "auth");
@@ -194,21 +233,37 @@ export class LocalCaseAccess {
         constantEqual(item.digest, hash),
       );
       if (!found) throw new PrivateCaseError("UNAUTHORIZED");
-      const sessionToken = randomBytes(32).toString("base64url");
-      const expiresAt = new Date(Date.now() + TOKEN_TTL_MS).toISOString();
       state.bootstraps = state.bootstraps.filter(
         (item) => item.id !== found.id,
       );
-      state.sessions.push({
-        id: randomUUID(),
-        caseId: found.caseId,
-        digest: digest(sessionToken),
-        expiresAt,
-      });
-      if (state.sessions.length > 100) throw new PrivateCaseError("AUTH_LIMIT");
+      const session = this.pushSession(state, found.caseId);
       await writePrivateJson(this.file, state);
-      return { token: sessionToken, caseId: found.caseId, expiresAt };
+      return { ...session, caseId: found.caseId };
     });
+  }
+
+  /**
+   * Opens an owner session for a space created a moment ago through a start link.
+   * The caller has already verified the start link and created the case; there is
+   * no bootstrap step because the person is the one who just named themself.
+   */
+  async openSession(caseId: string): Promise<{ token: string; expiresAt: string }> {
+    assertPrivateId(caseId);
+    await this.prepare();
+    return withPrivateLock(this.directory, "auth", async () => {
+      const state = this.prune(await this.read());
+      const session = this.pushSession(state, caseId);
+      await writePrivateJson(this.file, state);
+      return session;
+    });
+  }
+
+  private pushSession(state: AuthState, caseId: string): { token: string; expiresAt: string } {
+    const token = randomBytes(32).toString("base64url");
+    const expiresAt = new Date(Date.now() + OWNER_SESSION_TTL_MS).toISOString();
+    state.sessions.push({ id: randomUUID(), caseId, digest: digest(token), expiresAt });
+    if (state.sessions.length > MAX_OWNER_SESSIONS) throw new PrivateCaseError("AUTH_LIMIT");
+    return { token, expiresAt };
   }
 
   async require(

@@ -1,0 +1,40 @@
+# /etc/systemd/system/familymind.service
+# Приложение слушает только 127.0.0.1:3000; наружу его публикует Caddy (см. Caddyfile).
+[Unit]
+Description=Family Mind private family space
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=familymind
+Group=familymind
+WorkingDirectory=/opt/familymind/app
+EnvironmentFile=/etc/familymind/familymind.env
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
+Restart=on-failure
+RestartSec=3
+UMask=0077
+
+# Данные семьи лежат только в StateDirectory; остальная файловая система для процесса закрыта на запись.
+StateDirectory=familymind
+StateDirectoryMode=0700
+ReadWritePaths=/opt/familymind/app/.next/cache
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

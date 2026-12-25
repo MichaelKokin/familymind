@@ -1,26 +1,32 @@
-.chat { color: #203e37; font-size: 14px; line-height: 1.6; }
-.chat h2 { margin: 0; font-size: 22px; }
-.chat h3 { margin: 16px 0 6px; font-size: 15px; }
+/* Family chat. Inherits the design tokens of the surrounding screen when they exist
+   (the personal space), with calm fallbacks for the synthetic M0 demo. */
+.chat { color: var(--ink, #252822); font-size: 13.5px; line-height: 1.6; }
+.chat h2 { margin: 0; font: 500 20px/1.25 var(--serif, Georgia, serif); }
+.chat h3 { margin: 16px 0 6px; font: 500 14px/1.4 var(--serif, Georgia, serif); }
+.chat header > p { color: var(--muted, #6e6a60); font-size: 12.5px; }
 .chat p { margin: 8px 0; white-space: pre-line; overflow-wrap: anywhere; }
-.chat a, .citations button { color: #226655; text-decoration: underline; }
-.muted { color: #5c7069; font-size: 12px; }
-.empty { padding: 24px 0; }
-.error { color: #9b3c32; background: #fff1eb; padding: 10px; border-radius: 8px; }
-.turns { display: grid; gap: 18px; margin: 20px 0; }
-.turn { padding: 16px; background: #fff; border: 1px solid #d8e3dc; border-radius: 14px; }
-.question { font-weight: 700; border-bottom: 1px solid #e2e9e4; padding-bottom: 10px; }
+.chat a, .citations button { color: var(--accent, #526b5c); text-decoration: underline; text-decoration-color: #b7c9b3; text-underline-offset: 3px; }
+.muted { color: var(--muted, #6e6a60); font-size: 12px; }
+.empty { padding: 20px 0; color: var(--muted, #6e6a60); }
+.error { color: #9b3c32; background: #fbeee9; padding: 10px 12px; border-radius: 10px; }
+.turns { display: grid; gap: 14px; margin: 16px 0; }
+.turn { padding: 14px 16px; background: var(--paper, #fffdf8); border: 1px solid var(--line, #e5dfd2); border-radius: 14px; }
+.question { font-weight: 600; border-bottom: 1px solid var(--line, #e5dfd2); padding-bottom: 10px; }
 .paragraph { margin: 12px 0; }
-.citations { display: flex; gap: 6px; flex-wrap: wrap; list-style: none; padding: 0; margin: 4px 0; }
-.citations li { font-size: 11px; background: #edf4ef; border-radius: 6px; padding: 3px 7px; }
+.paragraph > p { font: 14.5px/1.7 var(--serif, Georgia, serif); }
+.citations { display: flex; gap: 6px; flex-wrap: wrap; list-style: none; padding: 0; margin: 6px 0; }
+.citations li { font-size: 11px; background: var(--accentSoft, #e6ece4); border-radius: 999px; padding: 3px 9px; }
 .citations button { padding: 0; background: none; border: 0; cursor: pointer; font: inherit; text-align: left; }
-.form { display: grid; gap: 10px; padding-top: 16px; border-top: 1px solid #d8e3dc; }
-.form textarea { resize: vertical; width: 100%; box-sizing: border-box; border: 1px solid #a7bcb0; border-radius: 10px; padding: 12px; font: inherit; color: inherit; background: #fff; }
-.form select { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #a7bcb0; border-radius: 8px; background: white; color: inherit; font: inherit; }
-.search { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; }
+.form { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line, #e5dfd2); }
+.form label { font-size: 12px; color: var(--ink2, #4f524a); font-weight: 600; }
+.form textarea { resize: vertical; width: 100%; box-sizing: border-box; border: 1px solid var(--line2, #d6cfbf); border-radius: 12px; padding: 12px; font: inherit; color: inherit; background: var(--paper, #fffdf8); }
+.form textarea:focus { outline: none; border-color: var(--accent, #526b5c); box-shadow: 0 0 0 3px var(--accentSoft, #e6ece4); }
+.form select { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--line2, #d6cfbf); border-radius: 10px; background: var(--paper, #fffdf8); color: inherit; font: inherit; }
+.search { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; font-weight: 400; }
 .search input { margin-top: 5px; }
-.search small { display: block; color: #5c7069; margin-top: 4px; }
+.search small { display: block; color: var(--muted, #6e6a60); margin-top: 4px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.actions button { border: 1px solid #255d4e; color: white; background: #255d4e; padding: 10px 16px; border-radius: 9px; font: inherit; cursor: pointer; }
-.actions button + button { background: transparent; color: #255d4e; }
-.actions button:disabled { opacity: .5; cursor: default; }
-.chat button:focus-visible, .chat a:focus-visible, .chat textarea:focus-visible, .chat input:focus-visible { outline: 3px solid #d59444; outline-offset: 3px; }
+.actions button { border: 1px solid var(--accent, #526b5c); color: var(--accentInk, #f6f3ed); background: var(--accent, #526b5c); padding: 9px 16px; border-radius: 999px; font: inherit; cursor: pointer; }
+.actions button + button { background: transparent; color: var(--accent, #526b5c); }
+.actions button:disabled { opacity: 0.5; cursor: default; }
+.chat button:focus-visible, .chat a:focus-visible, .chat textarea:focus-visible, .chat input:focus-visible { outline: 3px solid #b7c9b3; outline-offset: 3px; }

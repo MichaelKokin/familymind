@@ -1,0 +1,45 @@
+name: Bug report / Ошибка
+description: Reproduce with synthetic data / Повторить на вымышленных данных
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reproduce with fictional data. Do not attach family names, trees, photos, correspondence, documents, private URLs, logs with personal data or secrets.
+        Повторите на вымышленных данных. Не публикуйте семейные материалы, персональные логи и ссылки входа.
+        Claude reviews first; Dot discusses scope with Misha. This form does not trigger automatic work or merging.
+  - type: textarea
+    id: minimum-use-case
+    attributes:
+      label: Minimum use case / Минимальный сценарий
+      description: Smallest sequence that reproduces the problem, using fictional data.
+      placeholder: "1. Open a new space. 2. Add a fictional deceased relative. 3. …"
+    validations:
+      required: true
+  - type: textarea
+    id: expected-outcome
+    attributes:
+      label: Expected outcome / Ожидаемый результат
+    validations:
+      required: true
+  - type: textarea
+    id: actual-outcome
+    attributes:
+      label: Actual outcome / Что произошло
+      description: Include a redacted error only if useful. No private logs or uploads.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version, OS, browser / Версия, ОС, браузер
+      placeholder: Commit or branch, Node version, browser version
+    validations:
+      required: false
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy / Приватность
+      options:
+        - label: I have included no family personal data, private materials, credentials or access links / Семейных данных и секретов нет
+          required: true

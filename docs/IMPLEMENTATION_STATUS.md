@@ -1,8 +1,16 @@
-# Состояние публичной версии
+# Trial: one question, sourced candidate, own installation · 2026-12-25
 
-## Устанавливаемый скилл · 25 декабря 2026
+This section supersedes the older public snapshot below. Same shared application code, synthetic fixtures and pinned dependencies are exported; private data, configuration, internal documents and Git history are excluded. The standalone skill remains an optional manual workflow, not an automatic researcher.
 
-Подготовлен пробный `skills/family-mind/SKILL.md`: отдельная установка для Codex/Claude Code, синтетические материалы, источники и гипотезы, один следующий шаг. Режим — `manual/demo`, автоматический поиск в пакете отсутствует. Проверено: 9/9 тестов упаковки, валидатор skill-creator, установка и ручное применение установленного entry point в существующем чате. Автоматическое обнаружение клиентом и независимая агентная приёмка пока не проверены. [Установка](FAMILY_MIND_SKILL.md), [проверка и ограничения](FAMILY_MIND_SKILL_VALIDATION.md). Лицензия не изменена. Код приложения не менялся, его сборка и browser-тесты в этом проходе не запускались.
+Working code in this trial: new private space from a start link, user-configured local Codex runner, inline question for a deceased person, exact observed-URL gate, candidate source/mismatch/next step, one-click save as hypothesis, persistence and same-case canvas export/import. Modes: filesystem app `local`; real research requires a compatible authenticated Codex CLI; browser regression uses an explicitly synthetic CLI. No new model session or real-family research was run for this review.
+
+Known limits: URL observation is not proof of page contents; blocked/empty outcomes and durable continuation need work; document bytes are not sent to the researcher; no general agent adapter/GEDCOM/full cross-case transfer. See [functional gaps](FUNCTIONAL_GAPS.md), [first run](FIRST_RUN.md), [skill validation](FAMILY_MIND_SKILL_VALIDATION.md).
+
+GitHub: Issues enabled, overall license absent and unchanged; EN/RU entry, CONTRIBUTING, feedback and bug forms added in the same trial PR. Both forms validate against the issue-form schema and require a minimum use case, expected outcome and privacy acknowledgement. GitHub's live chooser cannot exercise draft-branch forms before default-branch merge; no dummy issue or automatic merge was created. See [GitHub's template availability rule](https://docs.github.com/en/communities/using-templates-to-encourage-useful-issues-and-pull-requests/configuring-issue-templates-for-your-repository).
+
+Source-checkout validation: `npm test -- --maxWorkers=1` **167/167**; lint, typecheck and build passed; skill tests **9/9**; the new 390 px browser journey **1/1**, 16.1 s. Initial runs exposed short test budgets and an orphaned cancellation check (fixed), a test selector, then a real menu overlay defect (fixed without force-clicks). Build retains a dynamic-file-tracing warning in the researcher; no deployment was performed. Full suites from a clean public clone are still pending; this remains a draft.
+
+---
 
 # Публичная версия · 8 ноября 2026
 

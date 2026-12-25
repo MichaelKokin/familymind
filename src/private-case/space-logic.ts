@@ -23,10 +23,13 @@ import {
   spaceMaterialSchema,
   spaceRelationshipSchema,
   totalMaterialBytes,
+  type FindInput,
+  type LeadInput,
   type MaterialInput,
   type MaterialOriginal,
   type PrivateSpace,
   type RelationKind,
+  type SpaceFind,
   type SpaceJournalEntry,
   type SpaceLead,
   type SpaceMaterial,
@@ -70,6 +73,11 @@ export const spaceActionSchema = z.discriminatedUnion("action", [
 export type SpaceAction = z.infer<typeof spaceActionSchema>;
 export type AddMaterialAction = { action: "add_material"; material: MaterialInput; original: MaterialOriginal | null };
 export type AttachOriginalAction = { action: "attach_original"; id: string; original: MaterialOriginal };
+/** Server-only actions of the live researcher; never accepted from a browser request. */
+export type ResearcherAction =
+  | { action: "researcher_lead"; lead: LeadInput }
+  | { action: "researcher_find"; find: FindInput }
+  | { action: "researcher_outcome"; id: string; status: "nothing_found" | "needs_detail" | "open"; coverage: string; missingDetail: string; nextQuestion: string };
 export type SpaceIdPrefix = "person" | "relationship" | "material" | "lead" | "find" | "journal";
 export type SpaceContext = {
   now: string;
@@ -78,7 +86,27 @@ export type SpaceContext = {
   snapshotRelationships: ReadonlyArray<{ from: string; to: string; kind: string | undefined }>;
   newId: (prefix: SpaceIdPrefix) => string;
 };
-export type SpaceMutation = { space: PrivateSpace; created: { personId?: string; relationshipId?: string; materialId?: string; leadId?: string; findId?: string } };
+export type SpaceMutation = { space: PrivateSpace; created: { personId?: string; relationshipId?: string; materialId?: string; leadId?: string; findId?: string; repeatedFindId?: string } };
+
+/** One page is one address without its fragment; finds are compared by it. */
+export function pageKey(url: string): string {
+  try {
+    const parsed = new URL(url);
+    parsed.hash = "";
+    return parsed.toString();
+  } catch {
+    return url.trim();
+  }
+}
+
+/** The find that already holds this page for every one of these people, whatever was decided about it; removed finds do not count. */
+export function repeatedFind(space: PrivateSpace, find: Pick<FindInput, "personIds" | "source">): SpaceFind | null {
+  if (!find.source.url) return null;
+  const page = pageKey(find.source.url);
+  const samePage = space.finds.filter((item) => !item.removedAt && item.source.url && pageKey(item.source.url) === page);
+  const covered = new Set(samePage.flatMap((item) => item.personIds));
+  return samePage.length > 0 && find.personIds.every((id) => covered.has(id)) ? samePage[0] : null;
+}
 
 export function initialSpace(caseId: string, snapshotDigest: string | null, now: string): PrivateSpace {
   return parsePrivateSpace({
@@ -165,7 +193,7 @@ function replaceById<T extends { id: string }>(items: T[], next: T): T[] {
   return items.map((item) => (item.id === next.id ? next : item));
 }
 
-export function applySpaceAction(input: PrivateSpace, action: SpaceAction | AddMaterialAction | AttachOriginalAction, context: SpaceContext): SpaceMutation {
+export function applySpaceAction(input: PrivateSpace, action: SpaceAction | AddMaterialAction | AttachOriginalAction | ResearcherAction, context: SpaceContext): SpaceMutation {
   let space = input;
   const entries: SpaceJournalEntry[] = [];
   const created: SpaceMutation["created"] = {};
@@ -301,9 +329,10 @@ export function applySpaceAction(input: PrivateSpace, action: SpaceAction | AddM
       entries.push(entry(context, "attach_original", current.id, action.original.mime));
       break;
     }
-    case "add_lead": {
+    case "add_lead":
+    case "researcher_lead": {
       if (action.lead.personId) requireAvailable(space, context, action.lead.personId);
-      const lead: SpaceLead = { id: context.newId("lead"), ...action.lead, question: action.lead.question.trim(), mode: "manual", status: "open", coverage: "", missingDetail: "", nextQuestion: "", createdAt: context.now, updatedAt: context.now, removedAt: null };
+      const lead: SpaceLead = { id: context.newId("lead"), ...action.lead, question: action.lead.question.trim(), mode: action.action === "researcher_lead" ? "researcher" : "manual", status: "open", coverage: "", missingDetail: "", nextQuestion: "", createdAt: context.now, updatedAt: context.now, removedAt: null };
       space = { ...space, leads: [...space.leads, lead] };
       created.leadId = lead.id;
       entries.push(entry(context, "add_lead", lead.id, lead.personId ?? ""));
@@ -323,15 +352,34 @@ export function applySpaceAction(input: PrivateSpace, action: SpaceAction | AddM
       entries.push(entry(context, "update_lead", current.id, [...Object.keys(action.lead), ...(action.status ? [`status=${action.status}`] : [])].sort().join(",")));
       break;
     }
-    case "add_find": {
+    case "add_find":
+    case "researcher_find": {
       for (const personId of action.find.personIds) requireAvailable(space, context, personId);
       if (action.find.leadId && ownLead(space, action.find.leadId).status === "cancelled") throw new PrivateCaseError("LEAD_CLOSED");
-      const parsed = spaceFindSchema.safeParse({ id: context.newId("find"), ...action.find, title: action.find.title.trim(), why: action.find.why.trim(), performedBy: "operator_manual", status: "candidate", decisionReason: "", decidedAt: null, materialId: null, createdAt: context.now, updatedAt: context.now, removedAt: null });
+      // The researcher never brings back a page the space already holds for the same person, even a rejected one.
+      // The same page for another person is a separate find: the owner decides about each person.
+      const repeat = action.action === "researcher_find" ? repeatedFind(space, action.find) : null;
+      if (repeat) {
+        created.repeatedFindId = repeat.id;
+        break;
+      }
+      const parsed = spaceFindSchema.safeParse({ id: context.newId("find"), ...action.find, title: action.find.title.trim(), why: action.find.why.trim(), performedBy: action.action === "researcher_find" ? "researcher" : "operator_manual", status: "candidate", decisionReason: "", decidedAt: null, materialId: null, createdAt: context.now, updatedAt: context.now, removedAt: null });
       if (!parsed.success) throw new PrivateCaseError("INVALID_FIND");
       space = { ...space, finds: [...space.finds, parsed.data] };
       if (action.find.leadId) space = { ...space, leads: space.leads.map((lead) => (lead.id === action.find.leadId && lead.status !== "done" ? { ...lead, status: "candidate" as const, updatedAt: context.now } : lead)) };
       created.findId = parsed.data.id;
       entries.push(entry(context, "add_find", parsed.data.id, action.find.leadId ?? ""));
+      break;
+    }
+    case "researcher_outcome": {
+      const current = ownLead(space, action.id);
+      if (current.mode !== "researcher") throw new PrivateCaseError("LEAD_NOT_RESEARCHER");
+      // A lead that already has candidates keeps its derived status; the outcome only adds what was checked.
+      const status = current.status === "candidate" || current.status === "done" ? current.status : action.status;
+      if (status === "nothing_found" && !action.coverage.trim()) throw new PrivateCaseError("LEAD_COVERAGE_REQUIRED");
+      const next: SpaceLead = { ...current, status, coverage: action.coverage.trim().slice(0, 20000), missingDetail: action.missingDetail.trim().slice(0, 1000), nextQuestion: action.nextQuestion.trim().slice(0, 1000), updatedAt: context.now };
+      space = { ...space, leads: replaceById(space.leads, next) };
+      entries.push(entry(context, "update_lead", current.id, `researcher,status=${status}`));
       break;
     }
     case "decide_find": {

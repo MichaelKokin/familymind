@@ -1,0 +1,36 @@
+# Family Mind · приватный хостинг для одной семьи.
+# Caddy получает сертификат сам (ACME) и передаёт запросы приложению на 127.0.0.1:3000.
+# Замените family.example.com на свой домен; тот же адрес укажите в FAMILYMIND_ORIGIN.
+family.example.com {
+	encode zstd gzip
+
+	# Приложение проверяет Host и X-Forwarded-Proto на каждом запросе:
+	# Caddy сохраняет Host клиента и сам выставляет X-Forwarded-Proto/Host.
+	reverse_proxy 127.0.0.1:3000 {
+		header_up X-Forwarded-Proto https
+		transport http {
+			read_timeout 6m
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=15552000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		-Server
+	}
+
+	# Журнал без строк запроса: одноразовые ссылки передаются во фрагменте и в запрос не попадают,
+	# но путь и адрес клиента тоже не нужны дольше недели.
+	log {
+		output file /var/log/caddy/familymind.log {
+			roll_keep_for 168h
+		}
+		format filter {
+			request>uri query
+			request>headers>Cookie delete
+			request>headers>Authorization delete
+		}
+	}
+}

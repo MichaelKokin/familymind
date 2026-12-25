@@ -6,7 +6,7 @@ import { privateClasses } from "./private-runtime.mjs";
 const { PrivateCaseStore, LocalCaseAccess, DEFAULT_PRIVATE_ROOT } = await privateClasses();
 const root = process.env.FAMILYMIND_PRIVATE_ROOT || DEFAULT_PRIVATE_ROOT;
 const origin = process.env.FAMILYMIND_ORIGIN || "http://127.0.0.1:3000";
-const candidates = (await fs.readdir(path.join(root, "cases")).catch(() => [])).filter(x => /^[a-zA-Z0-9_-]+\.json$/.test(x));
+const candidates = (await fs.readdir(path.join(root, "cases")).catch(() => [])).filter(x => /^[a-zA-Z0-9_-]+\.json$/.test(x) && !x.startsWith("family-"));
 const arguments_ = process.argv.slice(2);
 const caseId = arguments_.find(value => !value.startsWith("--")) || (candidates.length === 1 ? candidates[0].slice(0, -5) : null);
 if (!caseId) throw new Error("Укажите ID локального дела: npm run case:open -- <ID>. Дела создаются владельцем вне checkout.");

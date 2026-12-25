@@ -145,10 +145,18 @@ describe("isolated CLI chat runner", () => {
   it("cancels the actual child process and refuses API-key login", async () => {
     vi.stubEnv("FM_CHAT_FAKE", "hang"); const controller = new AbortController(), directory = path.join(root, "hang");
     const pending = invokeChatCodex(directory, "synthetic", { web: false, signal: controller.signal });
-    const check = expect(pending).rejects.toThrow("CHAT_CANCELLED");
+    // Attach a handler immediately and always stop the child, even if a slow
+    // machine misses the observation deadline. Never leak a run into the next test.
+    const outcome = pending.then(() => null, (error: unknown) => error);
     let pid = 0;
-    await vi.waitFor(async () => { pid = JSON.parse(await readFile(path.join(directory, "observation.json"), "utf8")).pid; });
-    controller.abort(); await check;
+    try {
+      await vi.waitFor(async () => { pid = JSON.parse(await readFile(path.join(directory, "observation.json"), "utf8")).pid; }, { timeout: 10_000 });
+    } finally {
+      controller.abort();
+      await outcome;
+    }
+    expect(await outcome).toBeInstanceOf(Error);
+    expect((await outcome as Error).message).toContain("CHAT_CANCELLED");
     expect(() => process.kill(pid, 0)).toThrow();
     vi.stubEnv("FM_CHAT_FAKE", "api-login");
     await expect(invokeChatCodex(path.join(root, "api"), "synthetic", { web: false, signal: new AbortController().signal })).rejects.toThrow("CODEX_CHATGPT_LOGIN_REQUIRED");
