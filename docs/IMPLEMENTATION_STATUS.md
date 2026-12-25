@@ -1,3 +1,7 @@
+# Third blind archive-coverage task · 2026-12-25
+
+The pilot now includes the exact user-supplied `kyiv-register-coverage` question. It targets catalogue coverage, not a named person or proof of an absent birth. The input was frozen and hashed before reference checking; [input lock](benchmarks/public-historical-v1/kyiv-input-lock.json) records both arms as `not_run`, with no score or elapsed time and `evaluated=false`. Evaluator answers/links are outside both repositories and the public export. A future blind arm receives only its task object, never this conversation, the report or evaluator material. No controlled run has occurred. JSON, preservation of the first two inputs, hash and export are checked; application code/tests are unchanged.
+
 # Public-source follow-up · 2026-12-25
 
 [Two historical tasks and real source checks](benchmarks/PUBLIC_PILOT_2026-12-25.md) are recorded separately from an engine benchmark. Both engine arms are `not_run`: the current instruction prohibits new sessions and the actual application adapter starts `codex exec --ephemeral`. Upstream 1.83.0 is accessible and ChatGPT CLI login was verified. Manual web/browser/image checks, with source locators, uncertainties and timings, do not establish that either engine searches better. Passing software tests cannot establish that either.

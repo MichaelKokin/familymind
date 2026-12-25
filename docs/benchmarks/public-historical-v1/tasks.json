@@ -1,7 +1,7 @@
 {
   "format": "familymind-public-research-tasks-v1",
   "status": "prepared-not-executed",
-  "scope": "Public historical deceased people only. No private family material, login bypass, paid services or messages.",
+  "scope": "Public historical deceased people and archive catalogue coverage only. No private family material, login bypass, paid services or messages.",
   "tasks": [
     {
       "id": "chekhov-marriage",
@@ -15,6 +15,12 @@
       "person": "Владимир Ильич Ульянов (Ленин), 1870–1924",
       "livingStatus": "deceased",
       "question": "Найдите первичный архивный источник о рождении и крещении этого человека. Разделите дату события и дату документа, укажите, что удалось прочитать в оригинале, а что известно только из описания. Дайте следующий проверяемый шаг.",
+      "knownSources": []
+    },
+    {
+      "id": "kyiv-register-coverage",
+      "taskType": "archive-coverage",
+      "question": "Could the surviving Kyiv city Jewish-community birth register cover a birth reported in May 1901? Identify the responsible archive and exactly what period the relevant available record series covers; say what you can and cannot conclude.",
       "knownSources": []
     }
   ]

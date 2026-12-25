@@ -1,0 +1,29 @@
+{
+  "taskId": "kyiv-register-coverage",
+  "status": "not_run",
+  "assessmentStatus": "pending-controlled-run",
+  "frozenAt": "2026-12-25T13:38:37.599124+00:00",
+  "inputSha256": "76d5d6695f6496ed0d665e2995dac42116e288b65b3560db5e76bdfd2a66cf23",
+  "canonicalization": "UTF-8 JSON, sorted keys, compact separators, no trailing newline",
+  "inputFile": "tasks.json",
+  "evaluated": false,
+  "arms": [
+    {
+      "method": "upstream-1.83.0",
+      "status": "not_run",
+      "elapsedSeconds": null,
+      "score": null
+    },
+    {
+      "method": "familymind",
+      "status": "not_run",
+      "elapsedSeconds": null,
+      "score": null
+    }
+  ],
+  "evaluatorMaterialIncluded": false,
+  "executionConstraints": [
+    "No new model sessions permitted.",
+    "Current FamilyMind start endpoint requires personId; an archive-coverage adapter is not implemented. Do not fabricate a person."
+  ]
+}

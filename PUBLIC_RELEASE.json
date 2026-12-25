@@ -1,6 +1,6 @@
 {
   "format": "familymind-public-source-v1",
-  "preparedAt": "2026-12-25T13:10:54.365Z",
+  "preparedAt": "2026-12-25T13:42:34.470Z",
   "files": [
     {
       "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
@@ -74,8 +74,13 @@
     },
     {
       "path": "docs/benchmarks/PUBLIC_PILOT_2026-12-25.md",
-      "sha256": "b20aad1526dbed2f5c4596a602b51acf4b9e91d0fd2bb70eafc94a4ced0001a9",
-      "bytes": 14633
+      "sha256": "e9792d92f3bca5d26d63ad807cd7890f02f35f4d27d2a9a4b8531562a90c0148",
+      "bytes": 17673
+    },
+    {
+      "path": "docs/benchmarks/public-historical-v1/kyiv-input-lock.json",
+      "sha256": "7fb256c6fd85b6226451389c1e5541c7f81e2077bbe819d1c27a7563b66f9139",
+      "bytes": 894
     },
     {
       "path": "docs/benchmarks/public-historical-v1/search-log.json",
@@ -84,8 +89,8 @@
     },
     {
       "path": "docs/benchmarks/public-historical-v1/tasks.json",
-      "sha256": "de471ae7ba2d1e62f3499f7f59fb6148d9189f64687f975f0d4c6104f8ea9ed7",
-      "bytes": 1450
+      "sha256": "a331f4e40a35d55f77e483b85b63af8a002e6b4905e37b013051a488d84baf17",
+      "bytes": 1854
     },
     {
       "path": "docs/DEPENDENCIES.md",
@@ -119,8 +124,8 @@
     },
     {
       "path": "docs/IMPLEMENTATION_STATUS.md",
-      "sha256": "e97e625575ccbee8bc33fe24982a7807201a2403b0b6b7fc19f9efc38669d354",
-      "bytes": 7506
+      "sha256": "f1f126040de737cd855699e19613ff1feac1cc623d717b54aaf8c8512437bf93",
+      "bytes": 8259
     },
     {
       "path": "docs/M1_PILOT_CHECKLIST.md",
